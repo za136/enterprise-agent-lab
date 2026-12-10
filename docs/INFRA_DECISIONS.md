@@ -50,4 +50,13 @@
 ---
 
 ## Sprint 1 Measured Performance
-*(To be populated with empirical measurements immediately after live AWS Sprint 1 evaluation.)*
+Measured live on `ps-sandbox` (`us-east-1`, `m5.large`, `Qwen2.5-1.5B-Instruct-Q4_K_M`, `ghcr.io/ggml-org/llama.cpp:server`):
+
+| Metric | Measured Result | Engineering Takeaway |
+| :--- | :--- | :--- |
+| **EC2 + Docker + GGUF Spin-Up** | `144s` (including Terraform instance replacement) | Cold boot fits comfortably inside a 4-hour disposable sandbox; AL2023 requires omitting `curl` due to `curl-minimal`. |
+| **JSON Schema Pass Rate** | `3 / 3` (`100%`) | Flat GBNF-safe `OrthoBioAssessment` schema eliminated malformed JSON completely on a 1.5B model. |
+| **Prompt Prefill Speed** | `33.76–34.29 tok/s` | AVX-512 on `m5.large` processes ~1.1k–1.4k grounding tokens in ~35–42s. |
+| **Token Generation Speed** | `7.71–8.08 tok/s` (avg `7.87 tok/s`) | 2 vCPUs (1 physical Xeon core) is memory-bandwidth bound; avg wall latency `91.53s`. |
+| **Urgency Calibration** | `1 / 3` (`CASE-ORTHO-001` matched `emergent`; `002` and `003` over-triaged as `emergent`) | **Key Discovery:** Small base-instruct models over-index on the word `"emergent"` in system prompts. In Sprint 2/3, we will move primary urgency gating into deterministic rules/router logic and fine-tune domain calibration via LoRA. |
+| **Teardown Audit** | Verified `0` leftover instances/VPCs/volumes/roles | `scripts/audit-aws-clean.sh` guarantees clean sandbox exit. |

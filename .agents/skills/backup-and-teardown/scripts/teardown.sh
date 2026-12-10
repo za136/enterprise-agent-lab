@@ -32,4 +32,5 @@ echo "=== 3. Running Secret Guard Check Across Tracked Files ==="
 
 echo "=== 4. Cleaning Ephemeral Runtime Artifacts ==="
 rm -rf .runtime
+rm -f infra/terraform/terraform.tfstate infra/terraform/terraform.tfstate.backup
 echo "Teardown and cleanup PASSED. Update HANDOFF.md, commit, and push to GitHub."

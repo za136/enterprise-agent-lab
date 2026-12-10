@@ -4,8 +4,8 @@ set -euxo pipefail
 # Enable AWS Systems Manager agent for zero-SSH remote diagnostics
 systemctl enable --now amazon-ssm-agent || true
 
-# Install Docker & curl on Amazon Linux 2023
-dnf install -y docker curl
+# Install Docker on Amazon Linux 2023 (curl-minimal is already preinstalled)
+dnf install -y docker
 systemctl enable --now docker
 
 # Download pre-quantized GGUF model (no C++ compilation on sandbox CPU)
