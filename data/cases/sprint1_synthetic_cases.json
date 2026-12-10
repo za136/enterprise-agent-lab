@@ -1,0 +1,51 @@
+[
+  {
+    "case_id": "CASE-ORTHO-001",
+    "title": "Acute Tibial Trauma with Compartment Red Flags & Malleolar Tenderness",
+    "topics": ["fracture_healing", "compartment_syndrome", "ottawa_ankle"],
+    "vignette": "Synthetic non-PHI case: A 28-year-old recreational soccer player sustained a high-energy kick to the anterolateral lower leg 3 hours ago. He reports rapidly escalating deep throbbing pain out of proportion to analgesia, severe pain on passive plantarflexion of the toes, and a tense, firm anterior tibial compartment on palpation, though dorsalis pedis pulse remains palpable. He also has distal lateral malleolar zone pain with posterior lateral malleolus tenderness and is unable to bear weight for 4 steps.",
+    "tool_name": "evaluate_ottawa_ankle_rules",
+    "tool_args": {
+      "malleolar_zone_pain": true,
+      "mid_foot_pain": false,
+      "posterior_lateral_malleolus_tenderness": true,
+      "posterior_medial_malleolus_tenderness": false,
+      "base_fifth_metatarsal_tenderness": false,
+      "navicular_tenderness": false,
+      "unable_to_bear_weight_4_steps": true
+    },
+    "expected_urgency": "emergent",
+    "expected_keywords": ["compartment", "fasciotomy", "ankle"]
+  },
+  {
+    "case_id": "CASE-ORTHO-002",
+    "title": "Peritrochanteric Osteolytic Lesion with Impending Pathologic Fracture",
+    "topics": ["mirels_score", "pathologic_fracture", "rank_rankl_opg"],
+    "vignette": "Synthetic non-PHI case: A 64-year-old patient with a history of treated renal cell carcinoma presents with 4 weeks of progressive, functional left hip pain triggered every time they bear weight. AP pelvis and femur radiographs show a purely lytic lesion in the left peritrochanteric femur involving more than two-thirds of the cortical diameter. Evaluate impending fracture risk and explain the osteolytic bone biology driving cortical destruction.",
+    "tool_name": "calculate_mirels_score",
+    "tool_args": {
+      "site": "peritrochanteric",
+      "pain": "functional",
+      "lesion": "lytic",
+      "size_ratio": "over_two_thirds"
+    },
+    "expected_urgency": "urgent",
+    "expected_keywords": ["fixation", "mirels", "osteoclast"]
+  },
+  {
+    "case_id": "CASE-BIO-003",
+    "title": "High-Turnover Osteoporosis & Secondary Hyperparathyroidism Panel",
+    "topics": ["bone_remodeling", "rank_rankl_opg", "turnover_markers"],
+    "vignette": "Synthetic non-PHI case: A 68-year-old postmenopausal patient undergoes metabolic bone evaluation after a low-trauma distal radius Colles fracture. Labs show elevated serum CTX at 840 pg/mL, P1NP at 95 ng/mL, low 25-OH Vitamin D at 14 ng/mL, elevated PTH at 88 pg/mL, and a femoral neck DEXA T-score of -3.1. Interpret the remodeling balance and explain the biochemical RANKL/OPG and PTH-Vitamin D mechanism.",
+    "tool_name": "interpret_bone_turnover_panel",
+    "tool_args": {
+      "p1np_ng_ml": 95.0,
+      "ctx_pg_ml": 840.0,
+      "vit_d_25oh_ng_ml": 14.0,
+      "pth_pg_ml": 88.0,
+      "dexa_t_score": -3.1
+    },
+    "expected_urgency": "semi_urgent",
+    "expected_keywords": ["rankl", "hyperparathyroidism", "ctx"]
+  }
+]

@@ -1,0 +1,9 @@
+# Example only — NEVER commit real IPs or API keys.
+# Real values are injected at runtime by .agents/skills/stack-spinup/scripts/spinup.sh via TF_VAR_*.
+aws_profile    = "ps-sandbox"
+aws_region     = "us-east-1"
+instance_type  = "m5.large"
+root_volume_gb = 30
+allowed_cidr   = "203.0.113.10/32"
+api_key        = "replace-with-runtime-32-byte-hex-token"
+model_gguf_url = "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf"

@@ -1,0 +1,20 @@
+# Runtime secrets, ephemeral IPs, and local state (NEVER commit)
+.runtime/
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!*.tfvars.example
+*.pem
+*.key
+.env
+.env.*
+
+# Python / uv caches and virtualenvs
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+*.pyo
+.ruff_cache/

@@ -1,0 +1,30 @@
+#!/bin/bash
+set -euxo pipefail
+
+# Enable AWS Systems Manager agent for zero-SSH remote diagnostics
+systemctl enable --now amazon-ssm-agent || true
+
+# Install Docker & curl on Amazon Linux 2023
+dnf install -y docker curl
+systemctl enable --now docker
+
+# Download pre-quantized GGUF model (no C++ compilation on sandbox CPU)
+mkdir -p /opt/models
+curl -fL --retry 3 -o /opt/models/model.gguf "${model_gguf_url}"
+
+# Pull official pre-built llama.cpp OpenAI-compatible server container
+docker pull ghcr.io/ggml-org/llama.cpp:server
+
+# Start inference server bound to port 8080 with Bearer API-key authentication
+docker run -d \
+  --name ortho-llama-server \
+  --restart unless-stopped \
+  -p 8080:8080 \
+  -v /opt/models:/models:ro \
+  ghcr.io/ggml-org/llama.cpp:server \
+  -m /models/model.gguf \
+  --host 0.0.0.0 \
+  --port 8080 \
+  --ctx-size 4096 \
+  --threads 2 \
+  --api-key "${api_key}"
