@@ -55,6 +55,26 @@ else
   echo "OK: 0 project IAM roles remaining."
 fi
 
+# 5. Check S3 buckets starting with ortho-agent-lab-
+BUCKETS="$(aws s3api list-buckets --profile "$PROFILE" \
+  --query "Buckets[?starts_with(Name, '${PROJECT_TAG}-')].Name" --output text)"
+if [[ -n "$BUCKETS" ]]; then
+  echo "AUDIT FAIL: Leftover S3 buckets found: $BUCKETS" >&2
+  DIRTY=1
+else
+  echo "OK: 0 project S3 buckets remaining."
+fi
+
+# 6. Check DynamoDB tables starting with ortho-agent-lab-
+TABLES="$(aws dynamodb list-tables --profile "$PROFILE" --region "$REGION" \
+  --query "TableNames[?starts_with(@, '${PROJECT_TAG}-')]" --output text)"
+if [[ -n "$TABLES" ]]; then
+  echo "AUDIT FAIL: Leftover DynamoDB tables found: $TABLES" >&2
+  DIRTY=1
+else
+  echo "OK: 0 project DynamoDB tables remaining."
+fi
+
 if [[ "$DIRTY" -ne 0 ]]; then
   echo "AWS cleanup audit FAILED." >&2
   exit 1

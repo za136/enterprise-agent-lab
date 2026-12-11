@@ -49,19 +49,21 @@ for f in "${FILES[@]}"; do
   fi
 done
 
-# 3. Runtime literal secret checks (IPs, API keys, account IDs stored in .runtime/)
-for runtime_file in ".runtime/allowed_ip" ".runtime/api_key" ".runtime/ec2_ip" ".runtime/account_id"; do
+# 3. Runtime literal secret checks (IPs, API keys, account IDs, bucket names stored in .runtime/)
+for runtime_file in ".runtime/allowed_ip" ".runtime/api_key" ".runtime/ec2_ip" ".runtime/biomed_ec2_ip" ".runtime/biomed_ec2_ips" ".runtime/s3_bucket" ".runtime/account_id"; do
   if [[ -f "$runtime_file" ]]; then
-    secret_val="$(tr -d '[:space:]' < "$runtime_file")"
-    if [[ -n "$secret_val" ]]; then
-      for f in "${FILES[@]}"; do
-        [[ -f "$f" ]] || continue
-        if grep -qF -- "$secret_val" "$f"; then
-          echo "SECRET-GUARD ERROR: Runtime sensitive value from $runtime_file leaked into: $f" >&2
-          FAILED=1
-        fi
-      done
-    fi
+    while IFS= read -r raw_line || [[ -n "$raw_line" ]]; do
+      secret_val="$(echo "$raw_line" | tr -d '[:space:]')"
+      if [[ -n "$secret_val" ]]; then
+        for f in "${FILES[@]}"; do
+          [[ -f "$f" ]] || continue
+          if grep -qF -- "$secret_val" "$f"; then
+            echo "SECRET-GUARD ERROR: Runtime sensitive value from $runtime_file leaked into: $f" >&2
+            FAILED=1
+          fi
+        done
+      fi
+    done < "$runtime_file"
   fi
 done
 

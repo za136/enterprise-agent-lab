@@ -60,3 +60,42 @@ Measured live on `ps-sandbox` (`us-east-1`, `m5.large`, `Qwen2.5-1.5B-Instruct-Q
 | **Token Generation Speed** | `7.71–8.08 tok/s` (avg `7.87 tok/s`) | 2 vCPUs (1 physical Xeon core) is memory-bandwidth bound; avg wall latency `91.53s`. |
 | **Urgency Calibration** | `1 / 3` (`CASE-ORTHO-001` matched `emergent`; `002` and `003` over-triaged as `emergent`) | **Key Discovery:** Small base-instruct models over-index on the word `"emergent"` in system prompts. In Sprint 2/3, we will move primary urgency gating into deterministic rules/router logic and fine-tune domain calibration via LoRA. |
 | **Teardown Audit** | Verified `0` leftover instances/VPCs/volumes/roles | `scripts/audit-aws-clean.sh` guarantees clean sandbox exit. |
+
+---
+
+## ADR-006: Asymmetric Horizontal CPU Replica Scaling (`1x Qwen2.5-1.5B` + `3x MedGemma-1.5-4B`) & Bounded GBNF Arrays
+- **Context:** In Sprint 2 live testing on `m5.large` (2 vCPUs), `Qwen2.5-1.5B-Instruct` (`Q4_K_M`, 1.1 GB) generated at `~7.7–8.1 tok/s` (`~28–35s` avg latency), whereas `MedGemma-1.5-4B-IT` (`Q4_K_M`, 2.49 GB) generated at `~3.4–3.6 tok/s` (`~90–200s` latency depending on grounding card count)—roughly `2.5–3x` longer service time per node while handling `7 / 15` (`47%`) of routed traffic. In addition, an unbounded JSON array (`items: {type: string}` without `maxItems`) allowed a `1.5B` request at low temperature to loop array elements until hitting `max_tokens`.
+- **Decision:**
+  1. Scale `aws_instance.biomed_node` horizontally via `var.biomed_replica_count = 3` (`1` fast `m5.large` + `3` biomed `m5.large` replicas = `4 / 9` sandbox EC2 limit) and dispatch strictly **1 concurrent request per 2-vCPU instance** across a worker queue.
+  2. Enforce `"maxItems": 4` (and `"minItems": 1` on workup plans) directly inside `build_llama_json_schema()` alongside `repeat_penalty = 1.12`.
+- **Why This Wins:**
+  - By Little's Law, matching a `~3x` slower specialist tier with `3` horizontal replicas equalizes tier completion time (~8 minutes total for all 15 routed cases + 3 counterfactuals) without ever oversubscribing threads on a 2-vCPU CPU node.
+  - `llama.cpp` compiles `maxItems` directly into GBNF production rules, making infinite JSON array loops impossible at token-sampling time (`15 / 15` schema pass rate).
+- **Rejected Alternatives:** Sending multiple concurrent HTTP requests to a single 2-vCPU `m5.large` (causes severe CPU cache/thread contention) or truncating `max_tokens` to `<350` (causes EOF mid-JSON on detailed 4B clinical explanations).
+
+## ADR-007: Private Encrypted S3 Knowledge Corpus & SHA-256 Prompt-Redacted DynamoDB Audit Store
+- **Context:** Enterprise clinical/biomedical AI platforms must decouple reference knowledge from container images and maintain immutable inference audit trails without storing raw patient vignettes/PHI in operational telemetry tables—while still tearing down cleanly before a 4-hour sandbox wipe.
+- **Decision:**
+  - Provision `aws_s3_bucket.knowledge_corpus` with `bucket_prefix = "ortho-agent-lab-corpus-"` (never embedding the 12-digit AWS Account ID), `force_destroy = true`, `aws_s3_bucket_public_access_block` (all 4 public blocks enabled), and `AES256` SSE. `spinup.sh` syncs `data/knowledge_cards/*.md` on boot.
+  - Provision `aws_dynamodb_table.inference_audit` (`PAY_PER_REQUEST`, SSE enabled) storing tool outputs, model route, raw vs calibrated urgency, latency/throughput, and **`prompt_sha256` (`prompt_redacted = true`)**—never raw prompt or vignette strings.
+- **Why This Wins:** Zero public bucket risk, zero Account-ID leakage, zero raw-text/PHI persistence in audit storage, and instant `terraform destroy` cleanup (`audit-aws-clean.sh` verifies `0` leftover S3 buckets and `0` leftover DynamoDB tables).
+
+## ADR-008: Deterministic Neuro-Symbolic Urgency Calibration Guardrails
+- **Context:** Sprint 1 revealed that `1.5B` base instruct models over-triaged `100%` of cases as `"emergent"` (`1 / 3` accuracy).
+- **Decision:** Implement `derive_deterministic_urgency` and `calibrate_assessment_urgency` in `src/ortho_agent/router.py`: hard red-flag pattern detection (Compartment Syndrome, Cauda Equina, Open Fracture/vascular compromise) locks `"emergent"` as an unbreakable safety floor, while non-red-flag cases derive calibrated urgency tiers deterministically from `calculate_mirels_score`, `evaluate_ottawa_ankle_rules`, and `interpret_bone_turnover_panel` outputs—recording both `llm_raw_urgency` and `final_urgency_tier` in DynamoDB.
+- **Why This Wins:** Raised urgency accuracy from **`33.3%` (`1/3`) in Sprint 1 to `100.0%` (`15/15`) in Sprint 2** across all 4 urgency tiers (`emergent`, `urgent`, `semi_urgent`, `routine`) while preserving full auditability.
+
+---
+
+## Sprint 2 Measured Performance
+Measured live on `ps-sandbox` (`us-east-1`, `1x` fast `m5.large` + `3x` biomed `m5.large`, S3 corpus + DynamoDB audit active):
+
+| Metric | `Qwen2.5-1.5B-Instruct` (`Q4_K_M`) | `MedGemma-1.5-4B-IT` (`Q4_K_M`) | 15-Case Routed System (`8` Fast / `7` Biomed) |
+| :--- | :--- | :--- | :--- |
+| **Cold Boot to `/health` 200** | `145s` | `132–155s` (2.49 GB GGUF) | `4 / 4` `m5.large` nodes `Online` in SSM |
+| **JSON Schema Pass Rate** | `3 / 3` (`100%` A/B), `8 / 8` (`100%` routed) | `3 / 3` (`100%` A/B), `7 / 7` (`100%` routed) | **`15 / 15` (`100%`)** via bounded GBNF |
+| **Token Generation Speed** | `7.73 tok/s` avg (`7.60–8.12 tok/s`) | `3.49 tok/s` avg (`3.37–3.54 tok/s`) | `5.78 tok/s` blended avg |
+| **Avg Wall Latency / Case** | **`35.19s`** (A/B) / `33.15s` (routed) | `94.16s` (A/B) / `129.27s` (routed) | `78.01s` per-case (`8m 03s` total wall clock for 18 runs!) |
+| **Domain Keyword Recall** | `0.667` (A/B) / `0.500` (routed trauma) | **`0.780`** (A/B) / **`0.953`** (`6/7` scored `1.00` on bone biology!) | **`0.711`** overall (clear Sprint 3 LoRA target for `1.5B` trauma recall!) |
+| **Urgency Calibration** | `3 / 3` (`100%`) | `3 / 3` (`100%`) | **`15 / 15` (`100%`)** across all 4 urgency tiers |
+| **Data Plane Verification** | S3 grounded | S3 grounded | **`15 / 15` S3 grounded + `15 / 15` DynamoDB redacted audits** |

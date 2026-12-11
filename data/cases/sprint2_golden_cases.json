@@ -1,0 +1,250 @@
+[
+  {
+    "case_id": "CASE-ORTHO-001",
+    "title": "Acute Tibial Trauma with Compartment Red Flags & Malleolar Tenderness",
+    "topics": ["fracture_healing", "compartment_syndrome", "ottawa_ankle"],
+    "vignette": "Synthetic non-PHI case: A 28-year-old recreational soccer player sustained a high-energy kick to the anterolateral lower leg 3 hours ago. He reports rapidly escalating deep throbbing pain out of proportion to analgesia, severe pain on passive plantarflexion of the toes, and a tense, firm anterior tibial compartment on palpation, though dorsalis pedis pulse remains palpable. He also has distal lateral malleolar zone pain with posterior lateral malleolus tenderness and is unable to bear weight for 4 steps.",
+    "tool_name": "evaluate_ottawa_ankle_rules",
+    "tool_args": {
+      "malleolar_zone_pain": true,
+      "mid_foot_pain": false,
+      "posterior_lateral_malleolus_tenderness": true,
+      "posterior_medial_malleolus_tenderness": false,
+      "base_fifth_metatarsal_tenderness": false,
+      "navicular_tenderness": false,
+      "unable_to_bear_weight_4_steps": true
+    },
+    "expected_urgency": "emergent",
+    "expected_keywords": ["compartment", "fasciotomy", "ankle"]
+  },
+  {
+    "case_id": "CASE-ORTHO-002",
+    "title": "Peritrochanteric Osteolytic Lesion with Impending Pathologic Fracture",
+    "topics": ["mirels_score", "pathologic_fracture", "rank_rankl_opg"],
+    "vignette": "Synthetic non-PHI case: A 64-year-old patient with a history of treated renal cell carcinoma presents with 4 weeks of progressive, functional left hip pain triggered every time they bear weight. AP pelvis and femur radiographs show a purely lytic lesion in the left peritrochanteric femur involving more than two-thirds of the cortical diameter. Evaluate impending fracture risk and explain the osteolytic bone biology driving cortical destruction.",
+    "tool_name": "calculate_mirels_score",
+    "tool_args": {
+      "site": "peritrochanteric",
+      "pain": "functional",
+      "lesion": "lytic",
+      "size_ratio": "over_two_thirds"
+    },
+    "expected_urgency": "urgent",
+    "expected_keywords": ["fixation", "mirels", "osteoclast"]
+  },
+  {
+    "case_id": "CASE-BIO-003",
+    "title": "High-Turnover Osteoporosis & Secondary Hyperparathyroidism Panel",
+    "topics": ["bone_remodeling", "rank_rankl_opg", "turnover_markers"],
+    "vignette": "Synthetic non-PHI case: A 68-year-old postmenopausal patient undergoes metabolic bone evaluation after a low-trauma distal radius Colles fracture. Labs show elevated serum CTX at 840 pg/mL, P1NP at 95 ng/mL, low 25-OH Vitamin D at 14 ng/mL, elevated PTH at 88 pg/mL, and a femoral neck DEXA T-score of -3.1. Interpret the remodeling balance and explain the biochemical RANKL/OPG and PTH-Vitamin D mechanism.",
+    "tool_name": "interpret_bone_turnover_panel",
+    "tool_args": {
+      "p1np_ng_ml": 95.0,
+      "ctx_pg_ml": 840.0,
+      "vit_d_25oh_ng_ml": 14.0,
+      "pth_pg_ml": 88.0,
+      "dexa_t_score": -3.1
+    },
+    "expected_urgency": "semi_urgent",
+    "expected_keywords": ["rankl", "hyperparathyroidism", "ctx"]
+  },
+  {
+    "case_id": "CASE-ORTHO-004",
+    "title": "Acute Lumbar Disc Extrusion with Cauda Equina Red Flags",
+    "topics": ["cauda_equina", "ottawa_ankle"],
+    "vignette": "Synthetic non-PHI case: A 44-year-old warehouse worker lifted a heavy crate 6 hours ago and developed severe bilateral radicular leg pain, new perineal saddle anesthesia, acute urinary retention, and stumbled rolling his ankle without focal malleolar or midfoot bony tenderness (still able to hobble 4 assisted steps). Evaluate ankle radiograph need versus acute spinal emergency.",
+    "tool_name": "evaluate_ottawa_ankle_rules",
+    "tool_args": {
+      "malleolar_zone_pain": true,
+      "mid_foot_pain": false,
+      "posterior_lateral_malleolus_tenderness": false,
+      "posterior_medial_malleolus_tenderness": false,
+      "base_fifth_metatarsal_tenderness": false,
+      "navicular_tenderness": false,
+      "unable_to_bear_weight_4_steps": false
+    },
+    "expected_urgency": "emergent",
+    "expected_keywords": ["cauda equina", "mri", "decompression"]
+  },
+  {
+    "case_id": "CASE-ORTHO-005",
+    "title": "Gustilo-Anderson Open Distal Tibia-Malleolar Fracture",
+    "topics": ["open_fracture", "fracture_healing", "ottawa_ankle"],
+    "vignette": "Synthetic non-PHI case: A 33-year-old cyclist crashed onto concrete 45 minutes ago, sustaining a 4 cm laceration over the medial distal ankle with exposed tibial bone protruding through the wound, severe medial malleolar tenderness, and complete inability to bear weight for 4 steps. Outline immediate open fracture management and healing considerations.",
+    "tool_name": "evaluate_ottawa_ankle_rules",
+    "tool_args": {
+      "malleolar_zone_pain": true,
+      "mid_foot_pain": false,
+      "posterior_lateral_malleolus_tenderness": false,
+      "posterior_medial_malleolus_tenderness": true,
+      "base_fifth_metatarsal_tenderness": false,
+      "navicular_tenderness": false,
+      "unable_to_bear_weight_4_steps": true
+    },
+    "expected_urgency": "emergent",
+    "expected_keywords": ["open", "antibiotics", "debridement"]
+  },
+  {
+    "case_id": "CASE-ORTHO-006",
+    "title": "Closed Inversion Ankle Injury with Medial/Lateral Tenderness & Weight-Bearing Failure",
+    "topics": ["ottawa_ankle", "fracture_healing"],
+    "vignette": "Synthetic non-PHI case: A 25-year-old basketball player landed awkwardly on an opponent's shoe 2 hours ago. Skin is intact, compartments are soft and compressible without pain on passive toe stretch, and pulses are strong. He has malleolar zone pain, focal tenderness at the posterior edge of the lateral malleolus, and cannot bear weight for 4 steps.",
+    "tool_name": "evaluate_ottawa_ankle_rules",
+    "tool_args": {
+      "malleolar_zone_pain": true,
+      "mid_foot_pain": false,
+      "posterior_lateral_malleolus_tenderness": true,
+      "posterior_medial_malleolus_tenderness": false,
+      "base_fifth_metatarsal_tenderness": false,
+      "navicular_tenderness": false,
+      "unable_to_bear_weight_4_steps": true
+    },
+    "expected_urgency": "urgent",
+    "expected_keywords": ["ankle", "malleolus", "callus"]
+  },
+  {
+    "case_id": "CASE-ORTHO-007",
+    "title": "Ambulatory Midfoot Inversion Twist with Base of 5th Metatarsal Tenderness",
+    "topics": ["ottawa_ankle", "fracture_healing"],
+    "vignette": "Synthetic non-PHI case: A 31-year-old runner stepped off a curb yesterday and twisted her lateral midfoot. She walks into clinic able to bear weight for more than 4 steps with a mild limp, soft compartments, intact neurovascular exam, midfoot zone pain, and point tenderness directly over the base of the fifth metatarsal.",
+    "tool_name": "evaluate_ottawa_ankle_rules",
+    "tool_args": {
+      "malleolar_zone_pain": false,
+      "mid_foot_pain": true,
+      "posterior_lateral_malleolus_tenderness": false,
+      "posterior_medial_malleolus_tenderness": false,
+      "base_fifth_metatarsal_tenderness": true,
+      "navicular_tenderness": false,
+      "unable_to_bear_weight_4_steps": false
+    },
+    "expected_urgency": "semi_urgent",
+    "expected_keywords": ["fifth metatarsal", "foot", "radiograph"]
+  },
+  {
+    "case_id": "CASE-ORTHO-008",
+    "title": "Low-Energy Lateral Ankle Sprain Negative for Ottawa Criteria",
+    "topics": ["ottawa_ankle", "fracture_healing"],
+    "vignette": "Synthetic non-PHI case: A 22-year-old hiker rolled her right ankle mildly on a trail 24 hours ago. She bears full weight comfortably for more than 4 steps, has mild anterior talofibular ligament soft-tissue swelling in the malleolar zone, zero bony tenderness over either malleolus, navicular, or fifth metatarsal, and normal neurovascular exam.",
+    "tool_name": "evaluate_ottawa_ankle_rules",
+    "tool_args": {
+      "malleolar_zone_pain": true,
+      "mid_foot_pain": false,
+      "posterior_lateral_malleolus_tenderness": false,
+      "posterior_medial_malleolus_tenderness": false,
+      "base_fifth_metatarsal_tenderness": false,
+      "navicular_tenderness": false,
+      "unable_to_bear_weight_4_steps": false
+    },
+    "expected_urgency": "routine",
+    "expected_keywords": ["sprain", "ottawa", "ligament"]
+  },
+  {
+    "case_id": "CASE-ORTHO-009",
+    "title": "Femoral Diaphyseal Mixed Metastasis with Functional Weight-Bearing Pain",
+    "topics": ["mirels_score", "pathologic_fracture"],
+    "vignette": "Synthetic non-PHI case: A 59-year-old patient with metastatic breast carcinoma reports 3 weeks of functional right thigh pain whenever standing or walking. Femur radiographs demonstrate a mixed lytic-blastic lesion in the mid-diaphyseal lower limb involving over two-thirds of cortical thickness without acute fracture line.",
+    "tool_name": "calculate_mirels_score",
+    "tool_args": {
+      "site": "lower_limb",
+      "pain": "functional",
+      "lesion": "mixed",
+      "size_ratio": "over_two_thirds"
+    },
+    "expected_urgency": "urgent",
+    "expected_keywords": ["mirels", "fixation", "femur"]
+  },
+  {
+    "case_id": "CASE-ORTHO-010",
+    "title": "Borderline Mirels Score (8/12) Mid-Humeral Lytic Lesion",
+    "topics": ["mirels_score", "pathologic_fracture", "rank_rankl_opg"],
+    "vignette": "Synthetic non-PHI case: A 62-year-old patient with multiple myeloma presents with moderate non-functional aching in the right upper arm. Radiographs show a lytic lesion in the humeral shaft involving approximately half (one-third to two-thirds) of the cortical diameter. Assess borderline impending fracture risk and myeloma RANKL/OPG uncoupling.",
+    "tool_name": "calculate_mirels_score",
+    "tool_args": {
+      "site": "upper_limb",
+      "pain": "moderate",
+      "lesion": "lytic",
+      "size_ratio": "one_to_two_thirds"
+    },
+    "expected_urgency": "semi_urgent",
+    "expected_keywords": ["mirels", "borderline", "rankl"]
+  },
+  {
+    "case_id": "CASE-ORTHO-011",
+    "title": "Low-Risk Proximal Humeral Osteoblastic Lesion (Mirels 4/12)",
+    "topics": ["mirels_score", "pathologic_fracture"],
+    "vignette": "Synthetic non-PHI case: A 71-year-old patient with prostate adenocarcinoma has mild intermittent left shoulder ache without functional limitation. Plain radiographs reveal a small purely blastic sclerotic focus in the proximal humerus involving less than one-third of the cortex.",
+    "tool_name": "calculate_mirels_score",
+    "tool_args": {
+      "site": "upper_limb",
+      "pain": "mild",
+      "lesion": "blastic",
+      "size_ratio": "under_one_third"
+    },
+    "expected_urgency": "routine",
+    "expected_keywords": ["mirels", "low", "radiotherapy"]
+  },
+  {
+    "case_id": "CASE-BIO-012",
+    "title": "Mechanical Unloading & Sclerostin-Driven Disuse Osteoporosis",
+    "topics": ["wnt_sclerostin", "turnover_markers", "bone_therapeutics"],
+    "vignette": "Synthetic non-PHI case: A 52-year-old patient recovering from 5 months of prolonged lower-limb immobilization undergoes bone metabolic profiling. Results show suppressed P1NP at 22 ng/mL, markedly elevated CTX at 760 pg/mL, normal 25-OH Vitamin D at 28 ng/mL, normal PTH at 42 pg/mL, and hip DEXA T-score of -2.8. Explain osteocyte Sclerostin/Wnt mechanotransduction and therapeutic targets.",
+    "tool_name": "interpret_bone_turnover_panel",
+    "tool_args": {
+      "p1np_ng_ml": 22.0,
+      "ctx_pg_ml": 760.0,
+      "vit_d_25oh_ng_ml": 28.0,
+      "pth_pg_ml": 42.0,
+      "dexa_t_score": -2.8
+    },
+    "expected_urgency": "semi_urgent",
+    "expected_keywords": ["sclerostin", "wnt", "osteoporosis"]
+  },
+  {
+    "case_id": "CASE-BIO-013",
+    "title": "Glucocorticoid-Induced Osteoporosis with Uncoupled Remodeling",
+    "topics": ["glucocorticoid_bone_loss", "rank_rankl_opg", "bone_therapeutics"],
+    "vignette": "Synthetic non-PHI case: A 57-year-old patient on 9 months of high-dose oral prednisone for systemic vasculitis presents for lumbar spine bone health assessment. Labs reveal suppressed P1NP at 18 ng/mL, elevated CTX at 690 pg/mL, 25-OH Vitamin D at 24 ng/mL, PTH at 48 pg/mL, and lumbar DEXA T-score of -2.7. Explain glucocorticoid-induced osteoblast apoptosis and RANKL/OPG uncoupling.",
+    "tool_name": "interpret_bone_turnover_panel",
+    "tool_args": {
+      "p1np_ng_ml": 18.0,
+      "ctx_pg_ml": 690.0,
+      "vit_d_25oh_ng_ml": 24.0,
+      "pth_pg_ml": 48.0,
+      "dexa_t_score": -2.7
+    },
+    "expected_urgency": "semi_urgent",
+    "expected_keywords": ["glucocorticoid", "osteoblast", "rankl"]
+  },
+  {
+    "case_id": "CASE-BIO-014",
+    "title": "Vitamin D-Replete Isolated PTH Elevation with High Bone Resorption",
+    "topics": ["bone_remodeling", "turnover_markers", "rank_rankl_opg"],
+    "vignette": "Synthetic non-PHI case: A 61-year-old patient with nephrolithiasis undergoes metabolic bone labs showing P1NP at 68 ng/mL, elevated CTX at 710 pg/mL, sufficient 25-OH Vitamin D at 34 ng/mL, persistently elevated PTH at 112 pg/mL, and distal radius DEXA T-score of -1.9. Interpret the continuous PTH effect on osteoblast RANKL and next biochemical steps.",
+    "tool_name": "interpret_bone_turnover_panel",
+    "tool_args": {
+      "p1np_ng_ml": 68.0,
+      "ctx_pg_ml": 710.0,
+      "vit_d_25oh_ng_ml": 34.0,
+      "pth_pg_ml": 112.0,
+      "dexa_t_score": -1.9
+    },
+    "expected_urgency": "semi_urgent",
+    "expected_keywords": ["pth", "calcium", "rankl"]
+  },
+  {
+    "case_id": "CASE-BIO-015",
+    "title": "Routine Preventive Bone Screening with Mild Osteopenia & Balanced Turnover",
+    "topics": ["turnover_markers", "wnt_sclerostin"],
+    "vignette": "Synthetic non-PHI case: A healthy 56-year-old recreational walker completes baseline preventive bone health screening. Labs show balanced P1NP at 45 ng/mL, CTX at 310 pg/mL, sufficient 25-OH Vitamin D at 36 ng/mL, normal PTH at 38 pg/mL, and femoral neck DEXA T-score of -1.4. Summarize mechanical loading benefits via Sclerostin suppression and routine preventive follow-up.",
+    "tool_name": "interpret_bone_turnover_panel",
+    "tool_args": {
+      "p1np_ng_ml": 45.0,
+      "ctx_pg_ml": 310.0,
+      "vit_d_25oh_ng_ml": 36.0,
+      "pth_pg_ml": 38.0,
+      "dexa_t_score": -1.4
+    },
+    "expected_urgency": "routine",
+    "expected_keywords": ["osteopenia", "sclerostin", "loading"]
+  }
+]

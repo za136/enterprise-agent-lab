@@ -66,7 +66,30 @@ variable "api_key" {
 }
 
 variable "model_gguf_url" {
-  description = "Direct download URL for the quantized GGUF model (swap in Sprint 2/3 via TF_VAR)"
+  description = "Direct download URL for the fast triage quantized GGUF model (1.5B tier)"
   type        = string
   default     = "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+}
+
+variable "enable_biomed_node" {
+  description = "Provision m5.large node(s) for 3B-4B biomedical GGUF model routing (Sprint 2)"
+  type        = bool
+  default     = true
+}
+
+variable "biomed_replica_count" {
+  description = "Number of horizontal m5.large replicas for the 4B biomedical tier (1 fast + N biomed <= 9 sandbox cap)"
+  type        = number
+  default     = 3
+
+  validation {
+    condition     = var.biomed_replica_count >= 1 && var.biomed_replica_count <= 6
+    error_message = "Sandbox constraint: biomed_replica_count must be between 1 and 6 to stay below the 9-instance cap."
+  }
+}
+
+variable "biomed_model_gguf_url" {
+  description = "Direct download URL for the biomedical 4B quantized GGUF model (MedGemma-1.5-4B Q4_K_M)"
+  type        = string
+  default     = "https://huggingface.co/unsloth/medgemma-1.5-4b-it-GGUF/resolve/main/medgemma-1.5-4b-it-Q4_K_M.gguf"
 }

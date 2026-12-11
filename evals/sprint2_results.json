@@ -1,0 +1,1635 @@
+{
+  "sprint": "sprint-2",
+  "timestamp_utc": "2026-12-11T09:04:31.637318+00:00",
+  "infra": {
+    "cloud": "aws-ephemeral-sandbox",
+    "region": "us-east-1",
+    "serving_topology": "1x fast m5.large + 3x biomed m5.large replicas (AVX-512 CPU, ghcr.io/ggml-org/llama.cpp:server)",
+    "fast_tier_model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+    "biomed_tier_model": "MedGemma-1.5-4B-IT-Q4_K_M",
+    "grounding_store": "aws-s3-private-encrypted-corpus",
+    "audit_store": "aws-dynamodb-pay-per-request-redacted",
+    "dynamodb_verified_audit_records": 15
+  },
+  "ab_model_comparison_3_cases": {
+    "fast_1_5b_summary": {
+      "total_cases": 3,
+      "schema_pass_count": 3,
+      "schema_pass_rate": 1.0,
+      "raw_llm_urgency_accuracy": 1.0,
+      "calibrated_urgency_accuracy": 1.0,
+      "avg_keyword_recall": 0.667,
+      "avg_wall_latency_sec": 35.19,
+      "avg_prompt_tokens_per_sec": 21.07,
+      "avg_predicted_tokens_per_sec": 7.73
+    },
+    "biomed_4b_summary": {
+      "total_cases": 3,
+      "schema_pass_count": 3,
+      "schema_pass_rate": 1.0,
+      "raw_llm_urgency_accuracy": 1.0,
+      "calibrated_urgency_accuracy": 1.0,
+      "avg_keyword_recall": 0.78,
+      "avg_wall_latency_sec": 94.162,
+      "avg_prompt_tokens_per_sec": 6.27,
+      "avg_predicted_tokens_per_sec": 3.49
+    },
+    "fast_1_5b_cases": [
+      {
+        "case_id": "CASE-ORTHO-001",
+        "tool_name": "evaluate_ottawa_ankle_rules",
+        "tool_output": {
+          "tool": "evaluate_ottawa_ankle_rules",
+          "ankle_xray_indicated": true,
+          "foot_xray_indicated": false,
+          "triggered_criteria": [
+            "posterior_lateral_malleolus_tenderness",
+            "unable_to_bear_weight_4_steps"
+          ],
+          "note": "Ottawa rules screen for fracture radiography only; acute neurovascular or compartment red flags override routine trauma triage immediately."
+        },
+        "routing": {
+          "route_tier": "fast_1_5b",
+          "model_id": "qwen2.5-1.5b-instruct-q4_k_m",
+          "route_reason": "Deterministic orthopedic trauma/mechanical triage -> Qwen2.5-1.5B",
+          "grounding_source": "s3"
+        },
+        "urgency_calibration": {
+          "llm_raw_urgency": "emergent",
+          "deterministic_urgency": "emergent",
+          "was_calibrated": false,
+          "emergent_red_flags": [
+            "acute_compartment_syndrome_signs"
+          ],
+          "calibration_reason": "Hard red-flag safety escalation triggered: acute_compartment_syndrome_signs"
+        },
+        "assessment": {
+          "case_id": "CASE-ORTHO-001",
+          "anatomical_region": "Lower leg",
+          "urgency_tier": "emergent",
+          "red_flags_detected": [
+            "acute_compartment_syndrome_signs"
+          ],
+          "primary_clinical_impression": "Acute compartment syndrome with severe pain and tense anterior tibial compartment.",
+          "bone_biology_mechanism": "Osteoclasts resorbing excess callus, osteoblasts depositing organized lamellar bone along stress lines per Wolff's Law",
+          "imaging_and_workup_plan": [
+            "ankle_xray_indicated",
+            "foot_xray_indicated"
+          ],
+          "disclaimer": "This synthetic case is for illustrative purposes only. Actual clinical decisions should be made by a qualified healthcare professional."
+        },
+        "metrics": {
+          "wall_latency_sec": 25.007,
+          "prompt_tokens": 1571,
+          "completion_tokens": 188,
+          "prompt_per_second": 7.9,
+          "predicted_per_second": 7.64
+        },
+        "audit": {
+          "audit_id": "9ff6e989-41ce-499e-890b-c69febba39bd",
+          "prompt_sha256": "a50bd3d3ef44db4551f2c6489dda3d8d478f39bbf11f20cafba60b796e758fc9",
+          "persisted_to_dynamodb": true
+        },
+        "eval_checks": {
+          "schema_valid": true,
+          "urgency_expected": "emergent",
+          "urgency_llm_raw": "emergent",
+          "urgency_raw_match": true,
+          "urgency_final": "emergent",
+          "urgency_final_match": true,
+          "expected_keywords": [
+            "compartment",
+            "fasciotomy",
+            "ankle"
+          ],
+          "matched_keywords": [
+            "compartment",
+            "ankle"
+          ],
+          "keyword_recall": 0.67
+        }
+      },
+      {
+        "case_id": "CASE-ORTHO-002",
+        "tool_name": "calculate_mirels_score",
+        "tool_output": {
+          "tool": "calculate_mirels_score",
+          "total_score": 12,
+          "max_score": 12,
+          "breakdown": {
+            "site": 3,
+            "pain": 3,
+            "lesion": 3,
+            "size_ratio": 3
+          },
+          "risk_tier": "high",
+          "recommendation": "High impending pathologic fracture risk (>=33%); prophylactic orthopedic internal fixation recommended prior to radiation therapy."
+        },
+        "routing": {
+          "route_tier": "fast_1_5b",
+          "model_id": "qwen2.5-1.5b-instruct-q4_k_m",
+          "route_reason": "Explicit benchmark override: fast_1_5b",
+          "grounding_source": "s3"
+        },
+        "urgency_calibration": {
+          "llm_raw_urgency": "urgent",
+          "deterministic_urgency": "urgent",
+          "was_calibrated": false,
+          "emergent_red_flags": [],
+          "calibration_reason": "Mirels score 12/12 (high impending fracture risk >=33%) requires urgent prophylactic fixation"
+        },
+        "assessment": {
+          "case_id": "CASE-ORTHO-002",
+          "anatomical_region": "Left hip",
+          "urgency_tier": "urgent",
+          "red_flags_detected": [
+            "lytic lesion in the left peritrochanteric femur involving more than two-thirds of the cortical diameter"
+          ],
+          "primary_clinical_impression": "High impending pathologic fracture risk (>=33%) due to osteolytic bone destruction.",
+          "bone_biology_mechanism": "Osteoclasts resorb bone matrix, while osteoblasts form new bone. RANKL binds RANK on osteoclast precursors, triggering NF-kB/NFATc1 signaling for osteoclast differentiation and survival. OPG blocks RANK engagement by binding to RANKL.",
+          "imaging_and_workup_plan": [
+            "AP pelvis radiograph",
+            "Femur AP view with periosteal thickness measurement"
+          ],
+          "disclaimer": "This synthetic case is for illustrative purposes only. Actual clinical decisions should be made by a qualified healthcare professional."
+        },
+        "metrics": {
+          "wall_latency_sec": 37.451,
+          "prompt_tokens": 1624,
+          "completion_tokens": 254,
+          "prompt_per_second": 26.85,
+          "predicted_per_second": 7.6
+        },
+        "audit": {
+          "audit_id": "d9a0be8e-e4bf-4962-9b60-b7ab2436e4d0",
+          "prompt_sha256": "c722b5e6cc8b87b78c0137bb57fecf444ef65ec0c709b8dc761084a46d48366c",
+          "persisted_to_dynamodb": false
+        },
+        "eval_checks": {
+          "schema_valid": true,
+          "urgency_expected": "urgent",
+          "urgency_llm_raw": "urgent",
+          "urgency_raw_match": true,
+          "urgency_final": "urgent",
+          "urgency_final_match": true,
+          "expected_keywords": [
+            "fixation",
+            "mirels",
+            "osteoclast"
+          ],
+          "matched_keywords": [
+            "osteoclast"
+          ],
+          "keyword_recall": 0.33
+        }
+      },
+      {
+        "case_id": "CASE-BIO-003",
+        "tool_name": "interpret_bone_turnover_panel",
+        "tool_output": {
+          "tool": "interpret_bone_turnover_panel",
+          "bmd_category": "osteoporosis",
+          "turnover_state": "high_turnover_resorption_uncoupled_osteoporosis",
+          "parathyroid_axis": "secondary_hyperparathyroidism_from_vitamin_d_deficiency",
+          "ctx_to_p1np_ratio": 8.84,
+          "findings": [
+            "DEXA T-score -3.1 meets WHO osteoporosis threshold (<= -2.5)",
+            "Elevated CTX (840 pg/mL) with osteoporosis indicates accelerated osteoclast RANK/RANKL-mediated bone resorption exceeding osteoblast replacement",
+            "25-OH Vitamin D deficiency (14.0 ng/mL) driving elevated PTH (88.0 pg/mL), upregulating osteoblast RANKL and suppressing OPG"
+          ]
+        },
+        "routing": {
+          "route_tier": "fast_1_5b",
+          "model_id": "qwen2.5-1.5b-instruct-q4_k_m",
+          "route_reason": "Explicit benchmark override: fast_1_5b",
+          "grounding_source": "s3"
+        },
+        "urgency_calibration": {
+          "llm_raw_urgency": "semi_urgent",
+          "deterministic_urgency": "semi_urgent",
+          "was_calibrated": false,
+          "emergent_red_flags": [],
+          "calibration_reason": "Osteoporosis or active PTH/high-resorption uncoupling warrants semi-urgent metabolic bone intervention"
+        },
+        "assessment": {
+          "case_id": "CASE-BIO-003",
+          "anatomical_region": "distal radius Colles fracture",
+          "urgency_tier": "semi_urgent",
+          "red_flags_detected": [
+            "osteoporosis",
+            "high-turnover_resorption_uncoupled_osteoporosis"
+          ],
+          "primary_clinical_impression": "Patient presents with elevated CTX (840 pg/mL) and P1NP (95 ng/mL), indicating high bone turnover. Elevated serum Vitamin D at 14 ng/mL, low 25-OH Vitamin D (<20 ng/mL), and elevated PTH at 88 pg/mL suggest secondary hyperparathyroidism from vitamin D deficiency.",
+          "bone_biology_mechanism": "Bone remodeling relies on tight coupling between osteoclasts (resorption) and osteoblasts (formation). Elevated CTX relative to P1NP indicates uncoupled high-turnover bone loss. Vitamin D deficiency drives elevated PTH, upregulating RANKL and suppressing OPG.",
+          "imaging_and_workup_plan": [
+            "DEXA scan for T-score",
+            "PTH level monitoring",
+            "25-OH Vitamin D level determination"
+          ],
+          "disclaimer": "This synthetic case is designed to illustrate biochemical mechanisms of bone turnover. Actual patient care should be guided by clinical judgment and comprehensive evaluation."
+        },
+        "metrics": {
+          "wall_latency_sec": 43.113,
+          "prompt_tokens": 1261,
+          "completion_tokens": 313,
+          "prompt_per_second": 28.45,
+          "predicted_per_second": 7.95
+        },
+        "audit": {
+          "audit_id": "dd971837-8dde-48e6-85c2-cbf8341481c2",
+          "prompt_sha256": "67b00b1d1071a4de514fc4b4831a788ad52b232902e17ab4c66cf2957fdf31a9",
+          "persisted_to_dynamodb": false
+        },
+        "eval_checks": {
+          "schema_valid": true,
+          "urgency_expected": "semi_urgent",
+          "urgency_llm_raw": "semi_urgent",
+          "urgency_raw_match": true,
+          "urgency_final": "semi_urgent",
+          "urgency_final_match": true,
+          "expected_keywords": [
+            "rankl",
+            "hyperparathyroidism",
+            "ctx"
+          ],
+          "matched_keywords": [
+            "rankl",
+            "hyperparathyroidism",
+            "ctx"
+          ],
+          "keyword_recall": 1.0
+        }
+      }
+    ],
+    "biomed_4b_cases": [
+      {
+        "case_id": "CASE-ORTHO-001",
+        "tool_name": "evaluate_ottawa_ankle_rules",
+        "tool_output": {
+          "tool": "evaluate_ottawa_ankle_rules",
+          "ankle_xray_indicated": true,
+          "foot_xray_indicated": false,
+          "triggered_criteria": [
+            "posterior_lateral_malleolus_tenderness",
+            "unable_to_bear_weight_4_steps"
+          ],
+          "note": "Ottawa rules screen for fracture radiography only; acute neurovascular or compartment red flags override routine trauma triage immediately."
+        },
+        "routing": {
+          "route_tier": "biomed_4b",
+          "model_id": "medgemma-1.5-4b-it-q4_k_m",
+          "route_reason": "Explicit benchmark override: biomed_4b",
+          "grounding_source": "s3"
+        },
+        "urgency_calibration": {
+          "llm_raw_urgency": "emergent",
+          "deterministic_urgency": "emergent",
+          "was_calibrated": false,
+          "emergent_red_flags": [
+            "acute_compartment_syndrome_signs"
+          ],
+          "calibration_reason": "Hard red-flag safety escalation triggered: acute_compartment_syndrome_signs"
+        },
+        "assessment": {
+          "case_id": "CASE-ORTHO-001",
+          "anatomical_region": "Lower Leg (Anterior Tibia)",
+          "urgency_tier": "emergent",
+          "red_flags_detected": [
+            "acute_compartment_syndrome_signs"
+          ],
+          "primary_clinical_impression": "Acute Compartment Syndrome of the Anterior Tibial Compartment.",
+          "bone_biology_mechanism": "Elevated intracompartmental pressure compromising microvascular perfusion due to high-energy trauma, leading to ischemic pain and potential muscle/nerve damage.",
+          "imaging_and_workup_plan": [
+            "Immediate surgical consultation for emergent fasciotomy.",
+            "No radiographic imaging indicated; clinical signs override routine trauma triage.",
+            "Synthetic data disclaimer: This case is a synthetic non-PHI evaluation based on deterministic tool outputs and grounded reference knowledge."
+          ],
+          "disclaimer": "This assessment is based solely on the provided deterministic tool output and grounded reference knowledge. It does not constitute medical advice or replace clinical judgment by qualified healthcare professionals."
+        },
+        "metrics": {
+          "wall_latency_sec": 112.614,
+          "prompt_tokens": 1489,
+          "completion_tokens": 250,
+          "prompt_per_second": 13.39,
+          "predicted_per_second": 3.54
+        },
+        "audit": {
+          "audit_id": "4d706653-4c31-402c-be70-d3d00c723fe9",
+          "prompt_sha256": "a50bd3d3ef44db4551f2c6489dda3d8d478f39bbf11f20cafba60b796e758fc9",
+          "persisted_to_dynamodb": false
+        },
+        "eval_checks": {
+          "schema_valid": true,
+          "urgency_expected": "emergent",
+          "urgency_llm_raw": "emergent",
+          "urgency_raw_match": true,
+          "urgency_final": "emergent",
+          "urgency_final_match": true,
+          "expected_keywords": [
+            "compartment",
+            "fasciotomy",
+            "ankle"
+          ],
+          "matched_keywords": [
+            "compartment",
+            "fasciotomy"
+          ],
+          "keyword_recall": 0.67
+        }
+      },
+      {
+        "case_id": "CASE-ORTHO-002",
+        "tool_name": "calculate_mirels_score",
+        "tool_output": {
+          "tool": "calculate_mirels_score",
+          "total_score": 12,
+          "max_score": 12,
+          "breakdown": {
+            "site": 3,
+            "pain": 3,
+            "lesion": 3,
+            "size_ratio": 3
+          },
+          "risk_tier": "high",
+          "recommendation": "High impending pathologic fracture risk (>=33%); prophylactic orthopedic internal fixation recommended prior to radiation therapy."
+        },
+        "routing": {
+          "route_tier": "biomed_4b",
+          "model_id": "medgemma-1.5-4b-it-q4_k_m",
+          "route_reason": "Bone-biology signaling topic (rank_rankl_opg) -> MedGemma-4B",
+          "grounding_source": "s3"
+        },
+        "urgency_calibration": {
+          "llm_raw_urgency": "urgent",
+          "deterministic_urgency": "urgent",
+          "was_calibrated": false,
+          "emergent_red_flags": [],
+          "calibration_reason": "Mirels score 12/12 (high impending fracture risk >=33%) requires urgent prophylactic fixation"
+        },
+        "assessment": {
+          "case_id": "CASE-ORTHO-002",
+          "anatomical_region": "Left hip (peritrochanteric femur)",
+          "urgency_tier": "urgent",
+          "red_flags_detected": [
+            "high impending pathologic fracture risk (>=33%)",
+            "functional pain on weight-bearing"
+          ],
+          "primary_clinical_impression": "High impending pathologic fracture of the left peritrochanteric femur secondary to metastatic disease.",
+          "bone_biology_mechanism": "The purely lytic lesion involves >2/3 cortical diameter, driven by elevated RANKL/OPG ratio likely due to prior renal cell carcinoma. This imbalance promotes excessive osteoclast activity and bone resorption, leading to progressive cortical destruction and impending fracture.",
+          "imaging_and_workup_plan": [
+            "AP pelvis and femur radiographs are appropriate initial imaging.",
+            "MRI is recommended for better characterization of the lesion extent and soft tissue involvement.",
+            "Prophylactic orthopedic internal fixation (e.g., intramedullary nail) prior to radiation therapy is strongly indicated due to high impending fracture risk."
+          ],
+          "disclaimer": "This assessment is based on synthetic data and deterministic tool calculations; clinical correlation is essential."
+        },
+        "metrics": {
+          "wall_latency_sec": 84.213,
+          "prompt_tokens": 1542,
+          "completion_tokens": 293,
+          "prompt_per_second": 3.13,
+          "predicted_per_second": 3.52
+        },
+        "audit": {
+          "audit_id": "15d2634e-39e2-4052-9c23-a3c07578dec7",
+          "prompt_sha256": "c722b5e6cc8b87b78c0137bb57fecf444ef65ec0c709b8dc761084a46d48366c",
+          "persisted_to_dynamodb": true
+        },
+        "eval_checks": {
+          "schema_valid": true,
+          "urgency_expected": "urgent",
+          "urgency_llm_raw": "urgent",
+          "urgency_raw_match": true,
+          "urgency_final": "urgent",
+          "urgency_final_match": true,
+          "expected_keywords": [
+            "fixation",
+            "mirels",
+            "osteoclast"
+          ],
+          "matched_keywords": [
+            "fixation",
+            "osteoclast"
+          ],
+          "keyword_recall": 0.67
+        }
+      },
+      {
+        "case_id": "CASE-BIO-003",
+        "tool_name": "interpret_bone_turnover_panel",
+        "tool_output": {
+          "tool": "interpret_bone_turnover_panel",
+          "bmd_category": "osteoporosis",
+          "turnover_state": "high_turnover_resorption_uncoupled_osteoporosis",
+          "parathyroid_axis": "secondary_hyperparathyroidism_from_vitamin_d_deficiency",
+          "ctx_to_p1np_ratio": 8.84,
+          "findings": [
+            "DEXA T-score -3.1 meets WHO osteoporosis threshold (<= -2.5)",
+            "Elevated CTX (840 pg/mL) with osteoporosis indicates accelerated osteoclast RANK/RANKL-mediated bone resorption exceeding osteoblast replacement",
+            "25-OH Vitamin D deficiency (14.0 ng/mL) driving elevated PTH (88.0 pg/mL), upregulating osteoblast RANKL and suppressing OPG"
+          ]
+        },
+        "routing": {
+          "route_tier": "biomed_4b",
+          "model_id": "medgemma-1.5-4b-it-q4_k_m",
+          "route_reason": "Metabolic bone turnover & PTH/RANKL biochemistry panel -> MedGemma-4B",
+          "grounding_source": "s3"
+        },
+        "urgency_calibration": {
+          "llm_raw_urgency": "semi_urgent",
+          "deterministic_urgency": "semi_urgent",
+          "was_calibrated": false,
+          "emergent_red_flags": [],
+          "calibration_reason": "Osteoporosis or active PTH/high-resorption uncoupling warrants semi-urgent metabolic bone intervention"
+        },
+        "assessment": {
+          "case_id": "CASE-BIO-003",
+          "anatomical_region": "Distal Radius",
+          "urgency_tier": "semi_urgent",
+          "red_flags_detected": [
+            "osteoporosis",
+            "secondary_hyperparathyroidism",
+            "high_turnover_resorption_uncoupled_osteoporosis"
+          ],
+          "primary_clinical_impression": "Osteoporosis with secondary hyperparathyroidism driven by vitamin D deficiency, evidenced by markedly elevated CTX and P1NP ratios.",
+          "bone_biology_mechanism": "Elevated CTX (840 pg/mL) indicates accelerated osteoclast resorption exceeding osteoblast formation. Low 25-OH Vitamin D (<20 ng/mL) leads to secondary hyperparathyroidism (PTH >65 pg/mL), which increases RANKL expression by osteoblasts, promoting net bone loss.",
+          "imaging_and_workup_plan": [
+            "Radiograph of distal radius",
+            "Serum 25-OH Vitamin D level recheck",
+            "Serum PTH level recheck",
+            "Serum Calcium and Phosphate levels"
+          ],
+          "disclaimer": "This assessment is based on synthetic data for educational purposes only."
+        },
+        "metrics": {
+          "wall_latency_sec": 85.659,
+          "prompt_tokens": 1204,
+          "completion_tokens": 291,
+          "prompt_per_second": 2.29,
+          "predicted_per_second": 3.42
+        },
+        "audit": {
+          "audit_id": "bacd5d24-ff04-4419-8cf1-af2f0f238936",
+          "prompt_sha256": "67b00b1d1071a4de514fc4b4831a788ad52b232902e17ab4c66cf2957fdf31a9",
+          "persisted_to_dynamodb": true
+        },
+        "eval_checks": {
+          "schema_valid": true,
+          "urgency_expected": "semi_urgent",
+          "urgency_llm_raw": "semi_urgent",
+          "urgency_raw_match": true,
+          "urgency_final": "semi_urgent",
+          "urgency_final_match": true,
+          "expected_keywords": [
+            "rankl",
+            "hyperparathyroidism",
+            "ctx"
+          ],
+          "matched_keywords": [
+            "rankl",
+            "hyperparathyroidism",
+            "ctx"
+          ],
+          "keyword_recall": 1.0
+        }
+      }
+    ]
+  },
+  "routed_golden_15_summary": {
+    "total_cases": 15,
+    "schema_pass_count": 15,
+    "schema_pass_rate": 1.0,
+    "raw_llm_urgency_accuracy": 1.0,
+    "calibrated_urgency_accuracy": 1.0,
+    "avg_keyword_recall": 0.711,
+    "avg_wall_latency_sec": 78.008,
+    "avg_prompt_tokens_per_sec": 8.11,
+    "avg_predicted_tokens_per_sec": 5.78,
+    "fast_1_5b_routed_count": 8,
+    "biomed_4b_routed_count": 7,
+    "s3_grounded_count": 15,
+    "dynamodb_persisted_count": 15
+  },
+  "routed_golden_15_cases": [
+    {
+      "case_id": "CASE-ORTHO-001",
+      "tool_name": "evaluate_ottawa_ankle_rules",
+      "tool_output": {
+        "tool": "evaluate_ottawa_ankle_rules",
+        "ankle_xray_indicated": true,
+        "foot_xray_indicated": false,
+        "triggered_criteria": [
+          "posterior_lateral_malleolus_tenderness",
+          "unable_to_bear_weight_4_steps"
+        ],
+        "note": "Ottawa rules screen for fracture radiography only; acute neurovascular or compartment red flags override routine trauma triage immediately."
+      },
+      "routing": {
+        "route_tier": "fast_1_5b",
+        "model_id": "qwen2.5-1.5b-instruct-q4_k_m",
+        "route_reason": "Deterministic orthopedic trauma/mechanical triage -> Qwen2.5-1.5B",
+        "grounding_source": "s3"
+      },
+      "urgency_calibration": {
+        "llm_raw_urgency": "emergent",
+        "deterministic_urgency": "emergent",
+        "was_calibrated": false,
+        "emergent_red_flags": [
+          "acute_compartment_syndrome_signs"
+        ],
+        "calibration_reason": "Hard red-flag safety escalation triggered: acute_compartment_syndrome_signs"
+      },
+      "assessment": {
+        "case_id": "CASE-ORTHO-001",
+        "anatomical_region": "Lower leg",
+        "urgency_tier": "emergent",
+        "red_flags_detected": [
+          "acute_compartment_syndrome_signs"
+        ],
+        "primary_clinical_impression": "Acute compartment syndrome with severe pain and tense anterior tibial compartment.",
+        "bone_biology_mechanism": "Osteoclasts resorbing excess callus, osteoblasts depositing organized lamellar bone along stress lines per Wolff's Law",
+        "imaging_and_workup_plan": [
+          "ankle_xray_indicated",
+          "foot_xray_indicated"
+        ],
+        "disclaimer": "This synthetic case is for illustrative purposes only. Actual clinical decisions should be made by a qualified healthcare professional."
+      },
+      "metrics": {
+        "wall_latency_sec": 25.007,
+        "prompt_tokens": 1571,
+        "completion_tokens": 188,
+        "prompt_per_second": 7.9,
+        "predicted_per_second": 7.64
+      },
+      "audit": {
+        "audit_id": "9ff6e989-41ce-499e-890b-c69febba39bd",
+        "prompt_sha256": "a50bd3d3ef44db4551f2c6489dda3d8d478f39bbf11f20cafba60b796e758fc9",
+        "persisted_to_dynamodb": true
+      },
+      "eval_checks": {
+        "schema_valid": true,
+        "urgency_expected": "emergent",
+        "urgency_llm_raw": "emergent",
+        "urgency_raw_match": true,
+        "urgency_final": "emergent",
+        "urgency_final_match": true,
+        "expected_keywords": [
+          "compartment",
+          "fasciotomy",
+          "ankle"
+        ],
+        "matched_keywords": [
+          "compartment",
+          "ankle"
+        ],
+        "keyword_recall": 0.67
+      }
+    },
+    {
+      "case_id": "CASE-ORTHO-002",
+      "tool_name": "calculate_mirels_score",
+      "tool_output": {
+        "tool": "calculate_mirels_score",
+        "total_score": 12,
+        "max_score": 12,
+        "breakdown": {
+          "site": 3,
+          "pain": 3,
+          "lesion": 3,
+          "size_ratio": 3
+        },
+        "risk_tier": "high",
+        "recommendation": "High impending pathologic fracture risk (>=33%); prophylactic orthopedic internal fixation recommended prior to radiation therapy."
+      },
+      "routing": {
+        "route_tier": "biomed_4b",
+        "model_id": "medgemma-1.5-4b-it-q4_k_m",
+        "route_reason": "Bone-biology signaling topic (rank_rankl_opg) -> MedGemma-4B",
+        "grounding_source": "s3"
+      },
+      "urgency_calibration": {
+        "llm_raw_urgency": "urgent",
+        "deterministic_urgency": "urgent",
+        "was_calibrated": false,
+        "emergent_red_flags": [],
+        "calibration_reason": "Mirels score 12/12 (high impending fracture risk >=33%) requires urgent prophylactic fixation"
+      },
+      "assessment": {
+        "case_id": "CASE-ORTHO-002",
+        "anatomical_region": "Left hip (peritrochanteric femur)",
+        "urgency_tier": "urgent",
+        "red_flags_detected": [
+          "high impending pathologic fracture risk (>=33%)",
+          "functional pain on weight-bearing"
+        ],
+        "primary_clinical_impression": "High impending pathologic fracture of the left peritrochanteric femur secondary to metastatic disease.",
+        "bone_biology_mechanism": "The purely lytic lesion involves >2/3 cortical diameter, driven by elevated RANKL/OPG ratio likely due to prior renal cell carcinoma. This imbalance promotes excessive osteoclast activity and bone resorption, leading to progressive cortical destruction and impending fracture.",
+        "imaging_and_workup_plan": [
+          "AP pelvis and femur radiographs are appropriate initial imaging.",
+          "MRI is recommended for better characterization of the lesion extent and soft tissue involvement.",
+          "Prophylactic orthopedic internal fixation (e.g., intramedullary nail) prior to radiation therapy is strongly indicated due to high impending fracture risk."
+        ],
+        "disclaimer": "This assessment is based on synthetic data and deterministic tool calculations; clinical correlation is essential."
+      },
+      "metrics": {
+        "wall_latency_sec": 84.213,
+        "prompt_tokens": 1542,
+        "completion_tokens": 293,
+        "prompt_per_second": 3.13,
+        "predicted_per_second": 3.52
+      },
+      "audit": {
+        "audit_id": "15d2634e-39e2-4052-9c23-a3c07578dec7",
+        "prompt_sha256": "c722b5e6cc8b87b78c0137bb57fecf444ef65ec0c709b8dc761084a46d48366c",
+        "persisted_to_dynamodb": true
+      },
+      "eval_checks": {
+        "schema_valid": true,
+        "urgency_expected": "urgent",
+        "urgency_llm_raw": "urgent",
+        "urgency_raw_match": true,
+        "urgency_final": "urgent",
+        "urgency_final_match": true,
+        "expected_keywords": [
+          "fixation",
+          "mirels",
+          "osteoclast"
+        ],
+        "matched_keywords": [
+          "fixation",
+          "osteoclast"
+        ],
+        "keyword_recall": 0.67
+      }
+    },
+    {
+      "case_id": "CASE-BIO-003",
+      "tool_name": "interpret_bone_turnover_panel",
+      "tool_output": {
+        "tool": "interpret_bone_turnover_panel",
+        "bmd_category": "osteoporosis",
+        "turnover_state": "high_turnover_resorption_uncoupled_osteoporosis",
+        "parathyroid_axis": "secondary_hyperparathyroidism_from_vitamin_d_deficiency",
+        "ctx_to_p1np_ratio": 8.84,
+        "findings": [
+          "DEXA T-score -3.1 meets WHO osteoporosis threshold (<= -2.5)",
+          "Elevated CTX (840 pg/mL) with osteoporosis indicates accelerated osteoclast RANK/RANKL-mediated bone resorption exceeding osteoblast replacement",
+          "25-OH Vitamin D deficiency (14.0 ng/mL) driving elevated PTH (88.0 pg/mL), upregulating osteoblast RANKL and suppressing OPG"
+        ]
+      },
+      "routing": {
+        "route_tier": "biomed_4b",
+        "model_id": "medgemma-1.5-4b-it-q4_k_m",
+        "route_reason": "Metabolic bone turnover & PTH/RANKL biochemistry panel -> MedGemma-4B",
+        "grounding_source": "s3"
+      },
+      "urgency_calibration": {
+        "llm_raw_urgency": "semi_urgent",
+        "deterministic_urgency": "semi_urgent",
+        "was_calibrated": false,
+        "emergent_red_flags": [],
+        "calibration_reason": "Osteoporosis or active PTH/high-resorption uncoupling warrants semi-urgent metabolic bone intervention"
+      },
+      "assessment": {
+        "case_id": "CASE-BIO-003",
+        "anatomical_region": "Distal Radius",
+        "urgency_tier": "semi_urgent",
+        "red_flags_detected": [
+          "osteoporosis",
+          "secondary_hyperparathyroidism",
+          "high_turnover_resorption_uncoupled_osteoporosis"
+        ],
+        "primary_clinical_impression": "Osteoporosis with secondary hyperparathyroidism driven by vitamin D deficiency, evidenced by markedly elevated CTX and P1NP ratios.",
+        "bone_biology_mechanism": "Elevated CTX (840 pg/mL) indicates accelerated osteoclast resorption exceeding osteoblast formation. Low 25-OH Vitamin D (<20 ng/mL) leads to secondary hyperparathyroidism (PTH >65 pg/mL), which increases RANKL expression by osteoblasts, promoting net bone loss.",
+        "imaging_and_workup_plan": [
+          "Radiograph of distal radius",
+          "Serum 25-OH Vitamin D level recheck",
+          "Serum PTH level recheck",
+          "Serum Calcium and Phosphate levels"
+        ],
+        "disclaimer": "This assessment is based on synthetic data for educational purposes only."
+      },
+      "metrics": {
+        "wall_latency_sec": 85.659,
+        "prompt_tokens": 1204,
+        "completion_tokens": 291,
+        "prompt_per_second": 2.29,
+        "predicted_per_second": 3.42
+      },
+      "audit": {
+        "audit_id": "bacd5d24-ff04-4419-8cf1-af2f0f238936",
+        "prompt_sha256": "67b00b1d1071a4de514fc4b4831a788ad52b232902e17ab4c66cf2957fdf31a9",
+        "persisted_to_dynamodb": true
+      },
+      "eval_checks": {
+        "schema_valid": true,
+        "urgency_expected": "semi_urgent",
+        "urgency_llm_raw": "semi_urgent",
+        "urgency_raw_match": true,
+        "urgency_final": "semi_urgent",
+        "urgency_final_match": true,
+        "expected_keywords": [
+          "rankl",
+          "hyperparathyroidism",
+          "ctx"
+        ],
+        "matched_keywords": [
+          "rankl",
+          "hyperparathyroidism",
+          "ctx"
+        ],
+        "keyword_recall": 1.0
+      }
+    },
+    {
+      "case_id": "CASE-ORTHO-004",
+      "tool_name": "evaluate_ottawa_ankle_rules",
+      "tool_output": {
+        "tool": "evaluate_ottawa_ankle_rules",
+        "ankle_xray_indicated": false,
+        "foot_xray_indicated": false,
+        "triggered_criteria": [],
+        "note": "Ottawa rules screen for fracture radiography only; acute neurovascular or compartment red flags override routine trauma triage immediately."
+      },
+      "routing": {
+        "route_tier": "fast_1_5b",
+        "model_id": "qwen2.5-1.5b-instruct-q4_k_m",
+        "route_reason": "Deterministic orthopedic trauma/mechanical triage -> Qwen2.5-1.5B",
+        "grounding_source": "s3"
+      },
+      "urgency_calibration": {
+        "llm_raw_urgency": "emergent",
+        "deterministic_urgency": "emergent",
+        "was_calibrated": false,
+        "emergent_red_flags": [
+          "cauda_equina_syndrome_signs"
+        ],
+        "calibration_reason": "Hard red-flag safety escalation triggered: cauda_equina_syndrome_signs"
+      },
+      "assessment": {
+        "case_id": "CASE-ORTHO-004",
+        "anatomical_region": "ankle and midfoot",
+        "urgency_tier": "emergent",
+        "red_flags_detected": [
+          "acute_compartment_syndrome_signs"
+        ],
+        "primary_clinical_impression": "Acute compartment syndrome (ACS) signs present, requiring emergent fasciotomy.",
+        "bone_biology_mechanism": "Ottawa ankle and midfoot rules indicate immediate radiographic evaluation for acute neurovascular or compartment red flags. Mirels' classification score >=9 indicates high risk of impending pathologic fracture, necessitating prophylactic internal fixation prior to irradiation.",
+        "imaging_and_workup_plan": [
+          "ankle_xray_indicated",
+          "foot_xray_indicated"
+        ],
+        "disclaimer": "This synthetic case is for illustrative purposes only. Actual clinical decisions should be made by a qualified healthcare professional."
+      },
+      "metrics": {
+        "wall_latency_sec": 28.427,
+        "prompt_tokens": 1509,
+        "completion_tokens": 217,
+        "prompt_per_second": 7.71,
+        "predicted_per_second": 7.74
+      },
+      "audit": {
+        "audit_id": "9befb389-7382-4aba-84ed-ce1d2108373f",
+        "prompt_sha256": "93b5ccd729ae02958dca51f91a6109968f49115dafc694ecbba6f14856363fa8",
+        "persisted_to_dynamodb": true
+      },
+      "eval_checks": {
+        "schema_valid": true,
+        "urgency_expected": "emergent",
+        "urgency_llm_raw": "emergent",
+        "urgency_raw_match": true,
+        "urgency_final": "emergent",
+        "urgency_final_match": true,
+        "expected_keywords": [
+          "cauda equina",
+          "mri",
+          "decompression"
+        ],
+        "matched_keywords": [],
+        "keyword_recall": 0.0
+      }
+    },
+    {
+      "case_id": "CASE-ORTHO-005",
+      "tool_name": "evaluate_ottawa_ankle_rules",
+      "tool_output": {
+        "tool": "evaluate_ottawa_ankle_rules",
+        "ankle_xray_indicated": true,
+        "foot_xray_indicated": false,
+        "triggered_criteria": [
+          "posterior_medial_malleolus_tenderness",
+          "unable_to_bear_weight_4_steps"
+        ],
+        "note": "Ottawa rules screen for fracture radiography only; acute neurovascular or compartment red flags override routine trauma triage immediately."
+      },
+      "routing": {
+        "route_tier": "fast_1_5b",
+        "model_id": "qwen2.5-1.5b-instruct-q4_k_m",
+        "route_reason": "Deterministic orthopedic trauma/mechanical triage -> Qwen2.5-1.5B",
+        "grounding_source": "s3"
+      },
+      "urgency_calibration": {
+        "llm_raw_urgency": "emergent",
+        "deterministic_urgency": "emergent",
+        "was_calibrated": false,
+        "emergent_red_flags": [
+          "open_fracture_or_vascular_compromise"
+        ],
+        "calibration_reason": "Hard red-flag safety escalation triggered: open_fracture_or_vascular_compromise"
+      },
+      "assessment": {
+        "case_id": "CASE-ORTHO-005",
+        "anatomical_region": "ankle and midfoot",
+        "urgency_tier": "emergent",
+        "red_flags_detected": [
+          "posterior_medial_malleolus_tenderness",
+          "unable_to_bear_weight_4_steps"
+        ],
+        "primary_clinical_impression": "Acute open fracture with severe medial malleolar tenderness and inability to bear weight for 4 steps.",
+        "bone_biology_mechanism": "Ottawa ankle rules screen for acute neurovascular or compartment red flags, but fractures are indicated by pain in the malleolar zone AND inability to bear weight for 4 steps. Immediate surgical consultation is recommended due to potential complications such as open fracture and vascular compromise.",
+        "imaging_and_workup_plan": [
+          "ankle_xray_indicated",
+          "foot_xray_indicated"
+        ],
+        "disclaimer": "This synthetic case uses deterministic tools and grounded clinical/biochemical reference cards. The Ottawa ankle rules are used to screen for acute neurovascular or compartment red flags, but fractures are indicated by pain in the malleolar zone AND inability to bear weight for 4 steps."
+      },
+      "metrics": {
+        "wall_latency_sec": 35.98,
+        "prompt_tokens": 1532,
+        "completion_tokens": 274,
+        "prompt_per_second": 7.94,
+        "predicted_per_second": 7.7
+      },
+      "audit": {
+        "audit_id": "1ee3e172-a6fe-45ef-a4ac-e256093ce4d8",
+        "prompt_sha256": "d5898f88555171a9759c0bb149dc9318c04e11beff5b5850ea2a73efcb456781",
+        "persisted_to_dynamodb": true
+      },
+      "eval_checks": {
+        "schema_valid": true,
+        "urgency_expected": "emergent",
+        "urgency_llm_raw": "emergent",
+        "urgency_raw_match": true,
+        "urgency_final": "emergent",
+        "urgency_final_match": true,
+        "expected_keywords": [
+          "open",
+          "antibiotics",
+          "debridement"
+        ],
+        "matched_keywords": [
+          "open"
+        ],
+        "keyword_recall": 0.33
+      }
+    },
+    {
+      "case_id": "CASE-ORTHO-006",
+      "tool_name": "evaluate_ottawa_ankle_rules",
+      "tool_output": {
+        "tool": "evaluate_ottawa_ankle_rules",
+        "ankle_xray_indicated": true,
+        "foot_xray_indicated": false,
+        "triggered_criteria": [
+          "posterior_lateral_malleolus_tenderness",
+          "unable_to_bear_weight_4_steps"
+        ],
+        "note": "Ottawa rules screen for fracture radiography only; acute neurovascular or compartment red flags override routine trauma triage immediately."
+      },
+      "routing": {
+        "route_tier": "fast_1_5b",
+        "model_id": "qwen2.5-1.5b-instruct-q4_k_m",
+        "route_reason": "Deterministic orthopedic trauma/mechanical triage -> Qwen2.5-1.5B",
+        "grounding_source": "s3"
+      },
+      "urgency_calibration": {
+        "llm_raw_urgency": "urgent",
+        "deterministic_urgency": "urgent",
+        "was_calibrated": false,
+        "emergent_red_flags": [],
+        "calibration_reason": "Positive Ottawa rules with inability to bear weight requires urgent same-day trauma radiographs"
+      },
+      "assessment": {
+        "case_id": "CASE-ORTHO-006",
+        "anatomical_region": "ankle/midfoot",
+        "urgency_tier": "urgent",
+        "red_flags_detected": [
+          "posterior_lateral_malleolus_tenderness",
+          "unable_to_bear_weight_4_steps"
+        ],
+        "primary_clinical_impression": "Pathologic fracture risk with inability to bear weight.",
+        "bone_biology_mechanism": "Ottawa ankle and midfoot rules indicate radiographs for malleolar zone pain AND specific focal findings. Mirels' classification score >=9 suggests high impending pathologic fracture risk, requiring prophylactic internal fixation prior to irradiation.",
+        "imaging_and_workup_plan": [
+          "ankle_xray_indicated",
+          "foot_xray_indicated"
+        ],
+        "disclaimer": "This synthetic case is for illustrative purposes only. Actual clinical decisions should be made by a qualified healthcare professional."
+      },
+      "metrics": {
+        "wall_latency_sec": 29.675,
+        "prompt_tokens": 1534,
+        "completion_tokens": 224,
+        "prompt_per_second": 7.95,
+        "predicted_per_second": 7.65
+      },
+      "audit": {
+        "audit_id": "ef7eb1f0-ff30-42f2-9a5a-135da6346b24",
+        "prompt_sha256": "dafe7a3e0edd5894c5f0e05e332f9d9a898021b56502b11ede032f1b731260ff",
+        "persisted_to_dynamodb": true
+      },
+      "eval_checks": {
+        "schema_valid": true,
+        "urgency_expected": "urgent",
+        "urgency_llm_raw": "urgent",
+        "urgency_raw_match": true,
+        "urgency_final": "urgent",
+        "urgency_final_match": true,
+        "expected_keywords": [
+          "ankle",
+          "malleolus",
+          "callus"
+        ],
+        "matched_keywords": [
+          "ankle",
+          "malleolus"
+        ],
+        "keyword_recall": 0.67
+      }
+    },
+    {
+      "case_id": "CASE-ORTHO-007",
+      "tool_name": "evaluate_ottawa_ankle_rules",
+      "tool_output": {
+        "tool": "evaluate_ottawa_ankle_rules",
+        "ankle_xray_indicated": false,
+        "foot_xray_indicated": true,
+        "triggered_criteria": [
+          "base_fifth_metatarsal_tenderness"
+        ],
+        "note": "Ottawa rules screen for fracture radiography only; acute neurovascular or compartment red flags override routine trauma triage immediately."
+      },
+      "routing": {
+        "route_tier": "fast_1_5b",
+        "model_id": "qwen2.5-1.5b-instruct-q4_k_m",
+        "route_reason": "Deterministic orthopedic trauma/mechanical triage -> Qwen2.5-1.5B",
+        "grounding_source": "s3"
+      },
+      "urgency_calibration": {
+        "llm_raw_urgency": "semi_urgent",
+        "deterministic_urgency": "semi_urgent",
+        "was_calibrated": false,
+        "emergent_red_flags": [],
+        "calibration_reason": "Positive focal Ottawa bony tenderness in ambulatory patient requires semi-urgent radiographs"
+      },
+      "assessment": {
+        "case_id": "CASE-ORTHO-007",
+        "anatomical_region": "Lateral Midfoot",
+        "urgency_tier": "semi_urgent",
+        "red_flags_detected": [
+          "base_fifth_metatarsal_tenderness"
+        ],
+        "primary_clinical_impression": "Positive focal Ottawa bony tenderness in ambulatory patient requires semi-urgent radiographs.",
+        "bone_biology_mechanism": "Ottawa rules screen for fracture radiography only; acute neurovascular or compartment red flags override routine trauma triage immediately.",
+        "imaging_and_workup_plan": [
+          "foot_xray_indicated",
+          "triggered_criteria: base_fifth_metatarsal_tenderness"
+        ],
+        "disclaimer": "This synthetic case is for illustrative purposes only. Actual clinical decisions should be made by a qualified healthcare professional."
+      },
+      "metrics": {
+        "wall_latency_sec": 26.821,
+        "prompt_tokens": 1516,
+        "completion_tokens": 203,
+        "prompt_per_second": 7.96,
+        "predicted_per_second": 7.69
+      },
+      "audit": {
+        "audit_id": "b8fa3146-b511-414e-a4f7-501287c99c0d",
+        "prompt_sha256": "699a670a3cad7078abf4766529eb30285e3312da139c50117cb9ff6ef1b19cd5",
+        "persisted_to_dynamodb": true
+      },
+      "eval_checks": {
+        "schema_valid": true,
+        "urgency_expected": "semi_urgent",
+        "urgency_llm_raw": "semi_urgent",
+        "urgency_raw_match": true,
+        "urgency_final": "semi_urgent",
+        "urgency_final_match": true,
+        "expected_keywords": [
+          "fifth metatarsal",
+          "foot",
+          "radiograph"
+        ],
+        "matched_keywords": [
+          "foot",
+          "radiograph"
+        ],
+        "keyword_recall": 0.67
+      }
+    },
+    {
+      "case_id": "CASE-ORTHO-008",
+      "tool_name": "evaluate_ottawa_ankle_rules",
+      "tool_output": {
+        "tool": "evaluate_ottawa_ankle_rules",
+        "ankle_xray_indicated": false,
+        "foot_xray_indicated": false,
+        "triggered_criteria": [],
+        "note": "Ottawa rules screen for fracture radiography only; acute neurovascular or compartment red flags override routine trauma triage immediately."
+      },
+      "routing": {
+        "route_tier": "fast_1_5b",
+        "model_id": "qwen2.5-1.5b-instruct-q4_k_m",
+        "route_reason": "Deterministic orthopedic trauma/mechanical triage -> Qwen2.5-1.5B",
+        "grounding_source": "s3"
+      },
+      "urgency_calibration": {
+        "llm_raw_urgency": "routine",
+        "deterministic_urgency": "routine",
+        "was_calibrated": false,
+        "emergent_red_flags": [],
+        "calibration_reason": "Negative Ottawa ankle/midfoot rules without red flags appropriate for routine conservative care"
+      },
+      "assessment": {
+        "case_id": "CASE-ORTHO-008",
+        "anatomical_region": "ankle/midfoot",
+        "urgency_tier": "routine",
+        "red_flags_detected": [
+          "malleolar zone pain with bone tenderness at the posterior edge/tip of the lateral malleolus (distal 6 cm)",
+          "malleolar zone pain with bone tenderness at the posterior edge/tip of the medial malleolus (distal 6 cm)"
+        ],
+        "primary_clinical_impression": "Ottawa ankle/midfoot rules screen for fracture radiography only; acute neurovascular or compartment red flags override routine trauma triage immediately.",
+        "bone_biology_mechanism": "Reactive inflammatory/hematoma stage (Days 1\u20137): Platelets and macrophages release PDGF, TGF-beta, and IL-1/IL-6, recruiting mesenchymal stem cells (MSCs). Soft callus/fibrocartilaginous stage (Weeks 2\u20133): Low oxygen tension and mechanical strain drive MSC differentiation into chondrocytes producing type II collagen and proteoglycans. Hard callus/endochondral & intramembranous ossification stage (Weeks 3\u201312): Angiogenesis enables chondrocyte hypertrophy/apoptosis and osteoblast invasion, laying down mineralized type I collagen woven bone.",
+        "imaging_and_workup_plan": [
+          "ankle X-ray indicated if malleolar zone pain AND any of: Bone tenderness at the posterior edge/tip of the lateral malleolus (distal 6 cm) or medial malleolus (distal 6 cm)",
+          "foot X-ray indicated if midfoot zone pain AND any of: Bone tenderness at the base of the 5th metatarsal, navicular, or inability to bear weight for 4 steps both immediately and at evaluation"
+        ],
+        "disclaimer": "This synthetic case is purely illustrative. Actual clinical decisions should be made based on patient-specific data."
+      },
+      "metrics": {
+        "wall_latency_sec": 59.566,
+        "prompt_tokens": 1513,
+        "completion_tokens": 457,
+        "prompt_per_second": 7.79,
+        "predicted_per_second": 7.72
+      },
+      "audit": {
+        "audit_id": "dec694bf-77c1-42cf-aa69-f49db8bd4f69",
+        "prompt_sha256": "641c75ebdf09abe3258df5fef8be8d1fba89610abb46f7e456944a29b60327be",
+        "persisted_to_dynamodb": true
+      },
+      "eval_checks": {
+        "schema_valid": true,
+        "urgency_expected": "routine",
+        "urgency_llm_raw": "routine",
+        "urgency_raw_match": true,
+        "urgency_final": "routine",
+        "urgency_final_match": true,
+        "expected_keywords": [
+          "sprain",
+          "ottawa",
+          "ligament"
+        ],
+        "matched_keywords": [
+          "ottawa"
+        ],
+        "keyword_recall": 0.33
+      }
+    },
+    {
+      "case_id": "CASE-ORTHO-009",
+      "tool_name": "calculate_mirels_score",
+      "tool_output": {
+        "tool": "calculate_mirels_score",
+        "total_score": 10,
+        "max_score": 12,
+        "breakdown": {
+          "site": 2,
+          "pain": 3,
+          "lesion": 2,
+          "size_ratio": 3
+        },
+        "risk_tier": "high",
+        "recommendation": "High impending pathologic fracture risk (>=33%); prophylactic orthopedic internal fixation recommended prior to radiation therapy."
+      },
+      "routing": {
+        "route_tier": "fast_1_5b",
+        "model_id": "qwen2.5-1.5b-instruct-q4_k_m",
+        "route_reason": "Deterministic orthopedic trauma/mechanical triage -> Qwen2.5-1.5B",
+        "grounding_source": "s3"
+      },
+      "urgency_calibration": {
+        "llm_raw_urgency": "urgent",
+        "deterministic_urgency": "urgent",
+        "was_calibrated": false,
+        "emergent_red_flags": [],
+        "calibration_reason": "Mirels score 10/12 (high impending fracture risk >=33%) requires urgent prophylactic fixation"
+      },
+      "assessment": {
+        "case_id": "CASE-ORTHO-009",
+        "anatomical_region": "right thigh",
+        "urgency_tier": "urgent",
+        "red_flags_detected": [
+          "mixed lytic-blastic lesion in the mid-diaphyseal lower limb involving over two-thirds of cortical thickness without acute fracture line"
+        ],
+        "primary_clinical_impression": "High impending pathologic fracture risk (>=33%) due to metastatic breast carcinoma.",
+        "bone_biology_mechanism": "Pathologic long-bone fractures are associated with osteoclast activity, RANKL/OPG signaling, and increased bone turnover.",
+        "imaging_and_workup_plan": [
+          "Femur radiographs showing mixed lytic-blastic lesion",
+          "Ottawa ankle/midfoot rules: X-ray indicated if pain is present in the malleolar or midfoot zone with specific focal findings"
+        ],
+        "disclaimer": "This synthetic case uses a Mirels' classification for impending pathologic long-bone fractures and Ottawa Ankle & Midfoot Rules. The clinical score of 10/12 indicates high risk, requiring urgent prophylactic orthopedic internal fixation prior to radiation therapy."
+      },
+      "metrics": {
+        "wall_latency_sec": 34.688,
+        "prompt_tokens": 1016,
+        "completion_tokens": 279,
+        "prompt_per_second": 8.52,
+        "predicted_per_second": 8.12
+      },
+      "audit": {
+        "audit_id": "b8dfab74-8c2a-4bee-b148-39caa4202a9b",
+        "prompt_sha256": "a70fc3e3e0c3f9ed7baaf4f7ed209d5cdc46759cf644a4c32c2ac6f043322545",
+        "persisted_to_dynamodb": true
+      },
+      "eval_checks": {
+        "schema_valid": true,
+        "urgency_expected": "urgent",
+        "urgency_llm_raw": "urgent",
+        "urgency_raw_match": true,
+        "urgency_final": "urgent",
+        "urgency_final_match": true,
+        "expected_keywords": [
+          "mirels",
+          "fixation",
+          "femur"
+        ],
+        "matched_keywords": [
+          "femur"
+        ],
+        "keyword_recall": 0.33
+      }
+    },
+    {
+      "case_id": "CASE-ORTHO-010",
+      "tool_name": "calculate_mirels_score",
+      "tool_output": {
+        "tool": "calculate_mirels_score",
+        "total_score": 8,
+        "max_score": 12,
+        "breakdown": {
+          "site": 1,
+          "pain": 2,
+          "lesion": 3,
+          "size_ratio": 2
+        },
+        "risk_tier": "borderline",
+        "recommendation": "Borderline impending fracture risk (~15%); prompt orthopedic oncology consultation to weigh prophylactic fixation vs radiotherapy."
+      },
+      "routing": {
+        "route_tier": "biomed_4b",
+        "model_id": "medgemma-1.5-4b-it-q4_k_m",
+        "route_reason": "Borderline Mirels score (8/12) oncology tradeoff -> MedGemma-4B",
+        "grounding_source": "s3"
+      },
+      "urgency_calibration": {
+        "llm_raw_urgency": "semi_urgent",
+        "deterministic_urgency": "semi_urgent",
+        "was_calibrated": false,
+        "emergent_red_flags": [],
+        "calibration_reason": "Mirels score 8/12 (borderline ~15% risk) requires semi-urgent orthopedic oncology review"
+      },
+      "assessment": {
+        "case_id": "CASE-ORTHO-010",
+        "anatomical_region": "Right upper arm (humeral shaft)",
+        "urgency_tier": "semi_urgent",
+        "red_flags_detected": [
+          "pathologic fracture risk",
+          "myeloma involvement",
+          "cortical bone destruction"
+        ],
+        "primary_clinical_impression": "Borderline impending pathologic fracture in the humeral shaft due to multiple myeloma.",
+        "bone_biology_mechanism": "Myeloma-induced osteolytic lesion involving >1/3 cortical diameter, leading to uncoupling of RANKL/OPG signaling and potential for rapid bone weakening. Elevated RANKL/OPG ratio contributes to net bone resorption.",
+        "imaging_and_workup_plan": [
+          "Radiographs (AP and lateral views) are indicated to confirm lesion extent and rule out other causes.",
+          "Serum markers: CTX, P1NP, 25-OH Vitamin D, PTH, and serum calcium should be ordered to assess bone turnover status and secondary hyperparathyroidism.",
+          "Orthopedic oncology consultation is recommended for risk stratification (Mirels score 8) and discussion of prophylactic fixation vs. radiotherapy."
+        ],
+        "disclaimer": "This assessment is based on synthetic data and grounded reference knowledge; it does not constitute medical advice."
+      },
+      "metrics": {
+        "wall_latency_sec": 90.824,
+        "prompt_tokens": 1531,
+        "completion_tokens": 313,
+        "prompt_per_second": 4.75,
+        "predicted_per_second": 3.5
+      },
+      "audit": {
+        "audit_id": "b87acda2-bba2-488e-8311-3c5b3120fb9c",
+        "prompt_sha256": "1f598c011acdc48e150e1529eb25995cdbc014156f873fc9a0a5cd50c427b836",
+        "persisted_to_dynamodb": true
+      },
+      "eval_checks": {
+        "schema_valid": true,
+        "urgency_expected": "semi_urgent",
+        "urgency_llm_raw": "semi_urgent",
+        "urgency_raw_match": true,
+        "urgency_final": "semi_urgent",
+        "urgency_final_match": true,
+        "expected_keywords": [
+          "mirels",
+          "borderline",
+          "rankl"
+        ],
+        "matched_keywords": [
+          "mirels",
+          "borderline",
+          "rankl"
+        ],
+        "keyword_recall": 1.0
+      }
+    },
+    {
+      "case_id": "CASE-ORTHO-011",
+      "tool_name": "calculate_mirels_score",
+      "tool_output": {
+        "tool": "calculate_mirels_score",
+        "total_score": 4,
+        "max_score": 12,
+        "breakdown": {
+          "site": 1,
+          "pain": 1,
+          "lesion": 1,
+          "size_ratio": 1
+        },
+        "risk_tier": "low",
+        "recommendation": "Low impending fracture risk (~4%); conservative/radiotherapy management with protected weight-bearing monitoring."
+      },
+      "routing": {
+        "route_tier": "fast_1_5b",
+        "model_id": "qwen2.5-1.5b-instruct-q4_k_m",
+        "route_reason": "Deterministic orthopedic trauma/mechanical triage -> Qwen2.5-1.5B",
+        "grounding_source": "s3"
+      },
+      "urgency_calibration": {
+        "llm_raw_urgency": "routine",
+        "deterministic_urgency": "routine",
+        "was_calibrated": false,
+        "emergent_red_flags": [],
+        "calibration_reason": "Mirels score 4/12 (low ~4% fracture risk) appropriate for routine radiotherapy/monitoring"
+      },
+      "assessment": {
+        "case_id": "CASE-ORTHO-011",
+        "anatomical_region": "proximal humerus",
+        "urgency_tier": "routine",
+        "red_flags_detected": [
+          "blastic sclerotic focus"
+        ],
+        "primary_clinical_impression": "Low impending pathologic fracture risk (~4%); conservative/radiotherapy management with protected weight-bearing monitoring.",
+        "bone_biology_mechanism": "Mirels' Classification for Impending Pathologic Long-Bone Fractures",
+        "imaging_and_workup_plan": [
+          "plain radiographs of the proximal humerus to assess lesion appearance and size ratio"
+        ],
+        "disclaimer": "This synthetic case is based on deterministic tool outputs and grounded clinical/biochemical reference cards. Actual patient care should be guided by a multidisciplinary team."
+      },
+      "metrics": {
+        "wall_latency_sec": 25.049,
+        "prompt_tokens": 1000,
+        "completion_tokens": 200,
+        "prompt_per_second": 8.49,
+        "predicted_per_second": 8.09
+      },
+      "audit": {
+        "audit_id": "894d3a48-8339-4f2a-aad4-f591a5fd0ae0",
+        "prompt_sha256": "f6aa9433347d672ce10ca92afca5a3f52f22e06ecaef6d969dc3d2ab8018e7cd",
+        "persisted_to_dynamodb": true
+      },
+      "eval_checks": {
+        "schema_valid": true,
+        "urgency_expected": "routine",
+        "urgency_llm_raw": "routine",
+        "urgency_raw_match": true,
+        "urgency_final": "routine",
+        "urgency_final_match": true,
+        "expected_keywords": [
+          "mirels",
+          "low",
+          "radiotherapy"
+        ],
+        "matched_keywords": [
+          "mirels",
+          "low",
+          "radiotherapy"
+        ],
+        "keyword_recall": 1.0
+      }
+    },
+    {
+      "case_id": "CASE-BIO-012",
+      "tool_name": "interpret_bone_turnover_panel",
+      "tool_output": {
+        "tool": "interpret_bone_turnover_panel",
+        "bmd_category": "osteoporosis",
+        "turnover_state": "high_turnover_resorption_uncoupled_osteoporosis",
+        "parathyroid_axis": "euparathyroid_vitamin_d_sufficient",
+        "ctx_to_p1np_ratio": 34.55,
+        "findings": [
+          "DEXA T-score -2.8 meets WHO osteoporosis threshold (<= -2.5)",
+          "Elevated CTX (760 pg/mL) with osteoporosis indicates accelerated osteoclast RANK/RANKL-mediated bone resorption exceeding osteoblast replacement"
+        ]
+      },
+      "routing": {
+        "route_tier": "biomed_4b",
+        "model_id": "medgemma-1.5-4b-it-q4_k_m",
+        "route_reason": "Metabolic bone turnover & PTH/RANKL biochemistry panel -> MedGemma-4B",
+        "grounding_source": "s3"
+      },
+      "urgency_calibration": {
+        "llm_raw_urgency": "semi_urgent",
+        "deterministic_urgency": "semi_urgent",
+        "was_calibrated": false,
+        "emergent_red_flags": [],
+        "calibration_reason": "Osteoporosis or active PTH/high-resorption uncoupling warrants semi-urgent metabolic bone intervention"
+      },
+      "assessment": {
+        "case_id": "CASE-BIO-012",
+        "anatomical_region": "Lower Limb",
+        "urgency_tier": "semi_urgent",
+        "red_flags_detected": [
+          "Osteoporosis (WHO T-score <= -2.5)",
+          "Elevated CTX/P1NP ratio indicating high bone turnover resorption"
+        ],
+        "primary_clinical_impression": "Post-immobilization secondary osteoporosis with accelerated bone resorption.",
+        "bone_biology_mechanism": "Prolonged immobilization leads to mechanical unloading, increasing osteocyte Sclerostin expression. This suppresses canonical Wnt/beta-catenin signaling, reducing P1NP (formation) and increasing CTX (resorption), resulting in uncoupled high-turnover bone loss.",
+        "imaging_and_workup_plan": [
+          "Hip DEXA T-score confirms osteoporosis.",
+          "Serum markers (CTX, P1NP) confirm accelerated resorption.",
+          "25-OH Vitamin D and PTH levels are within normal range, ruling out secondary hyperparathyroidism or vitamin D deficiency as primary drivers."
+        ],
+        "disclaimer": "This assessment is based on synthetic data and deterministic tool outputs. Clinical correlation and further investigation are required for definitive diagnosis and management."
+      },
+      "metrics": {
+        "wall_latency_sec": 84.834,
+        "prompt_tokens": 1771,
+        "completion_tokens": 293,
+        "prompt_per_second": 4.67,
+        "predicted_per_second": 3.51
+      },
+      "audit": {
+        "audit_id": "5375d686-bdec-46cd-b051-abd4a5214490",
+        "prompt_sha256": "f9718f646d4544beb0d86cc40c243f9c3615fbb28b54e4c6e0cbca9356809a4c",
+        "persisted_to_dynamodb": true
+      },
+      "eval_checks": {
+        "schema_valid": true,
+        "urgency_expected": "semi_urgent",
+        "urgency_llm_raw": "semi_urgent",
+        "urgency_raw_match": true,
+        "urgency_final": "semi_urgent",
+        "urgency_final_match": true,
+        "expected_keywords": [
+          "sclerostin",
+          "wnt",
+          "osteoporosis"
+        ],
+        "matched_keywords": [
+          "sclerostin",
+          "wnt",
+          "osteoporosis"
+        ],
+        "keyword_recall": 1.0
+      }
+    },
+    {
+      "case_id": "CASE-BIO-013",
+      "tool_name": "interpret_bone_turnover_panel",
+      "tool_output": {
+        "tool": "interpret_bone_turnover_panel",
+        "bmd_category": "osteoporosis",
+        "turnover_state": "high_turnover_resorption_uncoupled_osteoporosis",
+        "parathyroid_axis": "euparathyroid_vitamin_d_sufficient",
+        "ctx_to_p1np_ratio": 38.33,
+        "findings": [
+          "DEXA T-score -2.7 meets WHO osteoporosis threshold (<= -2.5)",
+          "Elevated CTX (690 pg/mL) with osteoporosis indicates accelerated osteoclast RANK/RANKL-mediated bone resorption exceeding osteoblast replacement"
+        ]
+      },
+      "routing": {
+        "route_tier": "biomed_4b",
+        "model_id": "medgemma-1.5-4b-it-q4_k_m",
+        "route_reason": "Metabolic bone turnover & PTH/RANKL biochemistry panel -> MedGemma-4B",
+        "grounding_source": "s3"
+      },
+      "urgency_calibration": {
+        "llm_raw_urgency": "semi_urgent",
+        "deterministic_urgency": "semi_urgent",
+        "was_calibrated": false,
+        "emergent_red_flags": [],
+        "calibration_reason": "Osteoporosis or active PTH/high-resorption uncoupling warrants semi-urgent metabolic bone intervention"
+      },
+      "assessment": {
+        "case_id": "CASE-BIO-013",
+        "anatomical_region": "Lumbar Spine",
+        "urgency_tier": "semi_urgent",
+        "red_flags_detected": [
+          "Osteoporosis (WHO T-score <= -2.5)",
+          "Elevated CTX/P1NP ratio indicating high turnover resorption"
+        ],
+        "primary_clinical_impression": "Glucocorticoid-induced osteoporosis with accelerated bone resorption.",
+        "bone_biology_mechanism": "Supraphysiologic glucocorticoids cause biphasic uncoupling of remodeling: direct osteoblast apoptosis (low P1NP) and early RANKL/OPG upregulation (high CTX).",
+        "imaging_and_workup_plan": [
+          "Lumbar DEXA T-score confirmed osteoporosis.",
+          "Serum markers (CTX, P1NP), 25-OH Vitamin D, PTH, and calcium levels obtained for metabolic bone panel.",
+          "Consider baseline radiograph or MRI of lumbar spine if clinical suspicion for fracture is high."
+        ],
+        "disclaimer": "This assessment is based on synthetic data and deterministic tool outputs. Clinical correlation and further investigation are required."
+      },
+      "metrics": {
+        "wall_latency_sec": 209.351,
+        "prompt_tokens": 1774,
+        "completion_tokens": 277,
+        "prompt_per_second": 13.98,
+        "predicted_per_second": 3.37
+      },
+      "audit": {
+        "audit_id": "5574bda3-c71e-4f22-8c79-06e4c688706e",
+        "prompt_sha256": "5a8ed08d778a5827ea96d08627f7c249ab6745dc2a0b512888c0f6b79d157681",
+        "persisted_to_dynamodb": true
+      },
+      "eval_checks": {
+        "schema_valid": true,
+        "urgency_expected": "semi_urgent",
+        "urgency_llm_raw": "semi_urgent",
+        "urgency_raw_match": true,
+        "urgency_final": "semi_urgent",
+        "urgency_final_match": true,
+        "expected_keywords": [
+          "glucocorticoid",
+          "osteoblast",
+          "rankl"
+        ],
+        "matched_keywords": [
+          "glucocorticoid",
+          "osteoblast",
+          "rankl"
+        ],
+        "keyword_recall": 1.0
+      }
+    },
+    {
+      "case_id": "CASE-BIO-014",
+      "tool_name": "interpret_bone_turnover_panel",
+      "tool_output": {
+        "tool": "interpret_bone_turnover_panel",
+        "bmd_category": "osteopenia",
+        "turnover_state": "elevated_bone_resorption",
+        "parathyroid_axis": "isolated_pth_elevation",
+        "ctx_to_p1np_ratio": 10.44,
+        "findings": [
+          "DEXA T-score -1.9 indicates low bone mass / osteopenia",
+          "Elevated CTX (710 pg/mL) suggests increased osteoclast activity",
+          "Elevated PTH (112.0 pg/mL > 65 pg/mL); evaluate serum calcium"
+        ]
+      },
+      "routing": {
+        "route_tier": "biomed_4b",
+        "model_id": "medgemma-1.5-4b-it-q4_k_m",
+        "route_reason": "Metabolic bone turnover & PTH/RANKL biochemistry panel -> MedGemma-4B",
+        "grounding_source": "s3"
+      },
+      "urgency_calibration": {
+        "llm_raw_urgency": "semi_urgent",
+        "deterministic_urgency": "semi_urgent",
+        "was_calibrated": false,
+        "emergent_red_flags": [],
+        "calibration_reason": "Osteoporosis or active PTH/high-resorption uncoupling warrants semi-urgent metabolic bone intervention"
+      },
+      "assessment": {
+        "case_id": "CASE-BIO-014",
+        "anatomical_region": "Distal Radius",
+        "urgency_tier": "semi_urgent",
+        "red_flags_detected": [
+          "osteopenia",
+          "elevated_bone_resorption",
+          "isolated_pth_elevation"
+        ],
+        "primary_clinical_impression": "Metabolic bone disease (osteopenia) with elevated bone resorption and PTH elevation.",
+        "bone_biology_mechanism": "Elevated PTH stimulates osteoblast RANKL expression, increasing net bone resorption. The high CTX/P1NP ratio suggests uncoupled high-turnover bone loss.",
+        "imaging_and_workup_plan": [
+          "Repeat DEXA scan for precise T-score and fracture risk assessment.",
+          "Serum calcium level measurement to evaluate secondary hyperparathyroidism.",
+          "25-OH Vitamin D level check.",
+          "Consider 24-hour urine calcium excretion if serum calcium is normal/high."
+        ],
+        "disclaimer": "This assessment is based on synthetic data and grounded reference knowledge. Clinical correlation is required for definitive diagnosis and management."
+      },
+      "metrics": {
+        "wall_latency_sec": 156.747,
+        "prompt_tokens": 1142,
+        "completion_tokens": 271,
+        "prompt_per_second": 14.4,
+        "predicted_per_second": 3.5
+      },
+      "audit": {
+        "audit_id": "18baeecd-8cba-4a42-a584-469bc0156b3a",
+        "prompt_sha256": "892e9a2f7945092eb1510fdc1eba64a088fdaeaa5b6ba254dac5390aae93ce17",
+        "persisted_to_dynamodb": true
+      },
+      "eval_checks": {
+        "schema_valid": true,
+        "urgency_expected": "semi_urgent",
+        "urgency_llm_raw": "semi_urgent",
+        "urgency_raw_match": true,
+        "urgency_final": "semi_urgent",
+        "urgency_final_match": true,
+        "expected_keywords": [
+          "pth",
+          "calcium",
+          "rankl"
+        ],
+        "matched_keywords": [
+          "pth",
+          "calcium",
+          "rankl"
+        ],
+        "keyword_recall": 1.0
+      }
+    },
+    {
+      "case_id": "CASE-BIO-015",
+      "tool_name": "interpret_bone_turnover_panel",
+      "tool_output": {
+        "tool": "interpret_bone_turnover_panel",
+        "bmd_category": "osteopenia",
+        "turnover_state": "balanced_or_low_turnover",
+        "parathyroid_axis": "euparathyroid_vitamin_d_sufficient",
+        "ctx_to_p1np_ratio": 6.89,
+        "findings": [
+          "DEXA T-score -1.4 indicates low bone mass / osteopenia"
+        ]
+      },
+      "routing": {
+        "route_tier": "biomed_4b",
+        "model_id": "medgemma-1.5-4b-it-q4_k_m",
+        "route_reason": "Metabolic bone turnover & PTH/RANKL biochemistry panel -> MedGemma-4B",
+        "grounding_source": "s3"
+      },
+      "urgency_calibration": {
+        "llm_raw_urgency": "routine",
+        "deterministic_urgency": "routine",
+        "was_calibrated": false,
+        "emergent_red_flags": [],
+        "calibration_reason": "Non-osteoporotic bone turnover screening without parathyroid derangement is routine"
+      },
+      "assessment": {
+        "case_id": "CASE-BIO-015",
+        "anatomical_region": "Femur Neck",
+        "urgency_tier": "routine",
+        "red_flags_detected": [
+          "osteopenia",
+          "balanced_or_low_turnover",
+          "euparathyroid_vitamin_d_sufficient",
+          "ctx_to_p1np_ratio_normal"
+        ],
+        "primary_clinical_impression": "Osteopenia with balanced bone turnover, adequate vitamin D status, and normal parathyroid axis function.",
+        "bone_biology_mechanism": "Mechanical loading suppresses sclerostin signaling, promoting osteoblastogenesis and bone formation. The patient's recreational walking activity likely contributes to this beneficial effect.",
+        "imaging_and_workup_plan": [
+          "Routine preventive screening",
+          "No immediate imaging or intervention required based on current findings."
+        ],
+        "disclaimer": "This assessment is synthetic and based solely on the provided deterministic tool output and reference knowledge. It does not reflect real-world clinical scenarios or patient history."
+      },
+      "metrics": {
+        "wall_latency_sec": 193.281,
+        "prompt_tokens": 1713,
+        "completion_tokens": 253,
+        "prompt_per_second": 14.21,
+        "predicted_per_second": 3.49
+      },
+      "audit": {
+        "audit_id": "8342a40b-04ba-4a57-a696-1cbccd5ca359",
+        "prompt_sha256": "2957f11b6d3ffebdc469d08ac1143be956249c7f6576f69fe0c9d0ff4cc1b3cf",
+        "persisted_to_dynamodb": true
+      },
+      "eval_checks": {
+        "schema_valid": true,
+        "urgency_expected": "routine",
+        "urgency_llm_raw": "routine",
+        "urgency_raw_match": true,
+        "urgency_final": "routine",
+        "urgency_final_match": true,
+        "expected_keywords": [
+          "osteopenia",
+          "sclerostin",
+          "loading"
+        ],
+        "matched_keywords": [
+          "osteopenia",
+          "sclerostin",
+          "loading"
+        ],
+        "keyword_recall": 1.0
+      }
+    }
+  ]
+}

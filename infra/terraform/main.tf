@@ -142,6 +142,118 @@ resource "aws_instance" "inference_node" {
   user_data_replace_on_change = true
 
   tags = {
-    Name = "ortho-agent-lab-inference"
+    Name      = "ortho-agent-lab-inference-fast"
+    ModelTier = "fast-1.5b"
   }
+}
+
+# Sprint 2: Horizontal m5.large replica pool serving MedGemma-1.5-4B-IT (Q4_K_M GGUF) for complex
+# RANK/RANKL/OPG & Wnt/Sclerostin bone-biochemistry routing (matches ~2.2x slower 4B CPU service time).
+resource "aws_instance" "biomed_node" {
+  count                       = var.enable_biomed_node ? var.biomed_replica_count : 0
+  ami                         = data.aws_ssm_parameter.al2023_ami.value
+  instance_type               = var.instance_type
+  subnet_id                   = aws_subnet.public.id
+  vpc_security_group_ids      = [aws_security_group.inference_sg.id]
+  iam_instance_profile        = aws_iam_instance_profile.ec2_profile.name
+  associate_public_ip_address = true
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
+  }
+
+  root_block_device {
+    volume_type           = "gp3"
+    volume_size           = var.root_volume_gb
+    encrypted             = true
+    delete_on_termination = true
+  }
+
+  user_data = templatefile("${path.module}/user_data.sh.tftpl", {
+    model_gguf_url = var.biomed_model_gguf_url
+    api_key        = var.api_key
+  })
+  user_data_replace_on_change = true
+
+  tags = {
+    Name      = "ortho-agent-lab-inference-biomed-${count.index}"
+    ModelTier = "biomed-4b"
+  }
+}
+
+# Sprint 2: Private, encrypted S3 bucket for orthopedic & bone-biochemistry reference corpora.
+# bucket_prefix avoids embedding the 12-digit AWS Account ID while force_destroy ensures
+# clean single-command teardown at the end of a 4-hour sandbox session.
+resource "aws_s3_bucket" "knowledge_corpus" {
+  bucket_prefix = "ortho-agent-lab-corpus-"
+  force_destroy = true
+
+  tags = {
+    Name = "ortho-agent-lab-knowledge-corpus"
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "knowledge_corpus" {
+  bucket = aws_s3_bucket.knowledge_corpus.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "knowledge_corpus" {
+  bucket = aws_s3_bucket.knowledge_corpus.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+# Sprint 2: Serverless on-demand DynamoDB table for PHI/prompt-redacted inference audit logs.
+resource "aws_dynamodb_table" "inference_audit" {
+  name         = "ortho-agent-lab-inference-audit"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "audit_id"
+
+  attribute {
+    name = "audit_id"
+    type = "S"
+  }
+
+  server_side_encryption {
+    enabled = true
+  }
+
+  tags = {
+    Name = "ortho-agent-lab-inference-audit"
+  }
+}
+
+# Least-privilege IAM policy allowing inference nodes to read corpus objects and write audit records.
+resource "aws_iam_role_policy" "ec2_data_plane" {
+  name = "ortho-agent-lab-data-plane"
+  role = aws_iam_role.ec2_ssm_role.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "ReadKnowledgeCorpus"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject", "s3:ListBucket"]
+        Resource = [aws_s3_bucket.knowledge_corpus.arn, "${aws_s3_bucket.knowledge_corpus.arn}/*"]
+      },
+      {
+        Sid      = "WriteInferenceAudit"
+        Effect   = "Allow"
+        Action   = ["dynamodb:PutItem", "dynamodb:GetItem"]
+        Resource = [aws_dynamodb_table.inference_audit.arn]
+      }
+    ]
+  })
 }

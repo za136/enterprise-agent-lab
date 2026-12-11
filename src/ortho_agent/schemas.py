@@ -50,12 +50,15 @@ def build_llama_json_schema() -> dict[str, Any]:
             },
             "red_flags_detected": {
                 "type": "array",
+                "maxItems": 4,
                 "items": {"type": "string"},
             },
             "primary_clinical_impression": {"type": "string"},
             "bone_biology_mechanism": {"type": "string"},
             "imaging_and_workup_plan": {
                 "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
                 "items": {"type": "string"},
             },
             "disclaimer": {"type": "string"},
