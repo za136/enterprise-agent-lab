@@ -237,10 +237,13 @@ def select_model_route(
         chosen_tier = "fast_1_5b"
         route_reason = "Deterministic orthopedic trauma/mechanical triage -> Qwen2.5-1.5B"
 
+    fast_model_id = os.environ.get("ORTHO_FAST_MODEL_ID", "qwen2.5-1.5b-instruct-q4_k_m").strip()
+    biomed_model_id = os.environ.get("ORTHO_BIOMED_MODEL_ID", "medgemma-1.5-4b-it-q4_k_m").strip()
+
     if chosen_tier == "biomed_4b" and resolved_biomed:
         return {
             "route_tier": "biomed_4b",
-            "model_id": "medgemma-1.5-4b-it-q4_k_m",
+            "model_id": biomed_model_id,
             "base_url": resolved_biomed,
             "route_reason": route_reason,
         }
@@ -248,14 +251,14 @@ def select_model_route(
     if chosen_tier == "biomed_4b" and not resolved_biomed:
         return {
             "route_tier": "fast_1_5b",
-            "model_id": "qwen2.5-1.5b-instruct-q4_k_m",
+            "model_id": fast_model_id,
             "base_url": resolved_fast,
             "route_reason": f"{route_reason} (fallback to fast_1_5b: biomed endpoint unset)",
         }
 
     return {
         "route_tier": "fast_1_5b",
-        "model_id": "qwen2.5-1.5b-instruct-q4_k_m",
+        "model_id": fast_model_id,
         "base_url": resolved_fast,
         "route_reason": route_reason,
     }

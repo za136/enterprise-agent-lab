@@ -99,3 +99,14 @@ Measured live on `ps-sandbox` (`us-east-1`, `1x` fast `m5.large` + `3x` biomed `
 | **Domain Keyword Recall** | `0.667` (A/B) / `0.500` (routed trauma) | **`0.780`** (A/B) / **`0.953`** (`6/7` scored `1.00` on bone biology!) | **`0.711`** overall (clear Sprint 3 LoRA target for `1.5B` trauma recall!) |
 | **Urgency Calibration** | `3 / 3` (`100%`) | `3 / 3` (`100%`) | **`15 / 15` (`100%`)** across all 4 urgency tiers |
 | **Data Plane Verification** | S3 grounded | S3 grounded | **`15 / 15` S3 grounded + `15 / 15` DynamoDB redacted audits** |
+
+---
+
+## ADR-009: Leak-Free Production-Parity SFT Dataset & Standard HF QLoRA -> `Q4_K_M` GGUF Pipeline (Sprint 3)
+- **Context:** Sprint 2 proved `Qwen2.5-1.5B-Instruct` runs `2.7x–3.9x` faster on `m5.large` CPU (`33–35s`) than `MedGemma-1.5-4B` (`94–129s`), but achieved only `0.500` domain keyword recall across the 8 trauma cases (missing `fasciotomy`, `cauda equina`/`decompression`, `antibiotics`/`debridement`, and `mirels`/`fixation`). Our Pluralsight AWS sandbox has no GPUs and wipes every 4 hours.
+- **Decision:**
+  1. Build a deterministic, Pydantic-verified SFT dataset generator (`training/build_sft_dataset.py` -> `34` train + `9` val JSONL) using the exact production `_SYSTEM_PROMPT`, live `TOOL_REGISTRY` outputs, grounding cards, and bounded `OrthoBioAssessment` JSON—guarded by an automated **Data Leakage Check** (`case_id` disjointness + word-Jaccard similarity `< 0.45` against all 15 golden cases).
+  2. Train via standard HuggingFace `transformers` + `peft` + `trl` (`SFTTrainer`) + `bitsandbytes` 4-bit NF4 QLoRA (`r=16, alpha=32`, all 7 linear layers, dynamic `fp16` for T4 SM 7.5) in a reproducible notebook (`training/OrthoBio_Sprint3_QLoRA_T4.ipynb`), merge in CPU FP16 (`merge_and_unload()`), quantize to `Q4_K_M` GGUF via `llama.cpp`, and publish to Hugging Face Hub (`Zainul123/orthobio-qwen2.5-1.5b-instruct-gguf`).
+  3. Promote the fine-tuned model into AWS with **zero Terraform edits** via `TF_VAR_model_gguf_url` and `ORTHO_FAST_MODEL_ID`, then benchmark before/after deltas via `evals/run_sprint3_ab_eval.py`.
+- **Why This Wins:** Zero train/eval leakage, zero train-serve prompt skew, zero fragile custom-kernel dependency breakage on Colab/Kaggle T4s, and true immutable artifact promotion across Training Plane -> HF Hub -> AWS Serving Plane.
+- **Rejected Alternatives:** Training on the 15 golden eval cases (causes severe data leakage), fine-tuning on AWS CPU nodes (violates sandbox CPU-abuse rules), or hardcoding the new model URL into Terraform (breaks rollback/A-B flexibility).

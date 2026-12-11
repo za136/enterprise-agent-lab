@@ -92,5 +92,30 @@ Upgrade our single-node POC into a multi-tier enterprise platform:
 
 ---
 
-## Up Next — Sprint 3: Off-Sandbox Domain Fine-Tuning (QLoRA -> GGUF -> HF Hub -> AWS A/B Benchmark)
-- **Hypothesis Driven by Sprint 2 Data:** `Qwen2.5-1.5B` delivers fast `~33s` CPU responses on `m5.large` (`2.7x–3.9x` faster than `4B`), while `MedGemma-1.5-4B` leads on specialized orthopedic/biochemical terminology recall (`0.953` vs. `0.500`). Fine-tuning a LoRA adapter on synthetic orthopedic trauma & bone-remodeling JSON cases using free off-sandbox T4 GPUs (Kaggle/Colab), quantizing to `Q4_K_M` GGUF, pushing to Hugging Face Hub (`Zainul123`), and deploying via `TF_VAR_model_gguf_url` aims to achieve **4B-class orthopedic domain recall at 1.5B CPU latency**.
+## Sprint 3 (In Progress — Phase A Built & Verified Offline): Off-Sandbox Domain Fine-Tuning Pipeline (QLoRA -> GGUF -> HF Hub -> AWS A/B Benchmark)
+- **Status:** Phase A Complete (`17 / 17` pytest passing; ready for user's ~10-minute Colab/Kaggle T4 GPU run + fresh-sandbox AWS A/B eval)
+- **Companion Study Guide:** [`docs/ENGINEERING_LESSONS.md`](ENGINEERING_LESSONS.md) (First-principles textbook lessons on Three-Plane MLOps, Error-Driven Fine-Tuning, Train/Eval Leakage & Jaccard Guards, LoRA/QLoRA Math + T4 `fp16`, and `Q4_K_M` GGUF Quantization)
+
+### 1. Data-Driven Hypothesis (From Sprint 2 Error Analysis)
+Inspecting Sprint 2's `Qwen2.5-1.5B` misses (`0.500` avg keyword recall across the 8 trauma cases) revealed exact, actionable terminology gaps:
+- Missed `fasciotomy` on compartment syndrome (`CASE-ORTHO-001`),
+- Missed `cauda equina`, `mri`, `decompression` on `CASE-ORTHO-004` (distracted by Ottawa ankle output),
+- Missed `antibiotics`, `debridement` on Gustilo-Anderson open fracture (`CASE-ORTHO-005`),
+- Missed `mirels`, `fixation` on high-risk impending pathologic fractures (`CASE-ORTHO-002`, `CASE-ORTHO-009`).
+
+### 2. What We Built in Sprint 3 Phase A & Why
+- **Leak-Free, Production-Parity SFT Dataset Builder ([`training/build_sft_dataset.py`](../training/build_sft_dataset.py)):**
+  - Generated `34` training rows ([`data/finetune/orthobio_sft_train.jsonl`](../data/finetune/orthobio_sft_train.jsonl)) and `9` held-out validation rows ([`data/finetune/orthobio_sft_val.jsonl`](../data/finetune/orthobio_sft_val.jsonl)) covering all 3 deterministic tools, all 4 urgency tiers, and all 4 knowledge cards.
+  - Computes every tool output (`TOOL_REGISTRY`) and urgency tier (`derive_deterministic_urgency`) live, validates every assistant JSON against Pydantic v2 (`OrthoBioAssessment`) + GBNF `maxItems <= 4` bounds, and enforces an automated **Data Leakage Guard** (caught and forced diversification of 10 overly-similar vignettes until `max_golden_vignette_jaccard = 0.429 < 0.45`).
+- **Off-Sandbox T4 GPU QLoRA + GGUF Quantization Pipeline ([`training/train_qlora_gguf.py`](../training/train_qlora_gguf.py) & [`training/OrthoBio_Sprint3_QLoRA_T4.ipynb`](../training/OrthoBio_Sprint3_QLoRA_T4.ipynb)):**
+  - 4-bit NF4 QLoRA + double quantization + `paged_adamw_8bit`, `r=16, alpha=32` across all 7 attention/MLP projections, dynamic T4 `fp16` / Ampere `bf16` compute dtype, CPU FP16 `merge_and_unload()`, `llama.cpp` `Q4_K_M` quantization (~1.1 GB), local smoke test, and Hugging Face Hub upload (`Zainul123/orthobio-qwen2.5-1.5b-instruct-gguf`) via Colab/Kaggle `HF_TOKEN` secret.
+- **Sprint 3 AWS A/B Benchmark Harness ([`evals/run_sprint3_ab_eval.py`](../evals/run_sprint3_ab_eval.py)) + Model ID Override (`src/ortho_agent/router.py`):**
+  - Added `ORTHO_FAST_MODEL_ID` env override so DynamoDB audits tag `orthobio-qwen2.5-1.5b-instruct-q4_k_m`.
+  - Automatically evaluates all 15 golden cases on the fine-tuned `1.5B` GGUF and computes before/after deltas against Sprint 2's Base `Qwen2.5-1.5B` and `MedGemma-1.5-4B` baselines.
+- **Offline Unit Verification ([`tests/test_sprint3_finetune_pipeline.py`](../tests/test_sprint3_finetune_pipeline.py)):**
+  - `17 / 17` pytest tests passing (Pydantic schema + GBNF bounds, zero train/eval leakage, valid `nbformat` v4 secret-free notebook, router model-ID override, and A/B delta math).
+
+### 3. Next Execution Step (Sprint 3 Phase B — Live GPU Train + Fresh AWS Sandbox A/B Eval)
+1. Upload/open [`training/OrthoBio_Sprint3_QLoRA_T4.ipynb`](../training/OrthoBio_Sprint3_QLoRA_T4.ipynb) in Google Colab or Kaggle with a **T4 GPU** + `HF_TOKEN` secret and run all cells (~10 min).
+2. In a fresh 4-hour Pluralsight AWS sandbox, deploy via `TF_VAR_model_gguf_url="https://huggingface.co/Zainul123/orthobio-qwen2.5-1.5b-instruct-gguf/resolve/main/orthobio-qwen2.5-1.5b-instruct-q4_k_m.gguf" ./.agents/skills/stack-spinup/scripts/spinup.sh`.
+3. Run `uv run python -u evals/run_sprint3_ab_eval.py`, record measured deltas into `docs/INFRA_DECISIONS.md` and `docs/SPRINT_LOGBOOK.md`, and run `teardown.sh`.
