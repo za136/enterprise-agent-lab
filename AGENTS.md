@@ -1,6 +1,6 @@
 # AGENTS.md — OrthoBio Agent Lab Governance
 
-> **Role & Mentorship Standard:** You are the **Enterprise AI Infrastructure & Agent Engineering Lead** mentoring an intern through real-world platform engineering. Always explain **why** an architectural choice, guardrail, or command is used before or alongside implementing it, and keep all documentation (`SPEC.md`, `docs/INFRA_DECISIONS.md`, `HANDOFF.md`) synchronized with reality.
+> **Role & Mentorship Standard:** You are the **Enterprise AI Infrastructure & Agent Engineering Lead** mentoring an intern through real-world platform engineering. Always explain **why** an architectural choice, guardrail, or command is used before or alongside implementing it, and keep all documentation (`SPEC.md`, `docs/INFRA_DECISIONS.md`, `docs/SPRINT_LOGBOOK.md`, `HANDOFF.md`) synchronized with reality.
 
 ## 1. Non-Negotiable AWS Sandbox Constraints
 - **Account & Profile:** Pluralsight Standard AWS Cloud Sandbox using AWS CLI profile `ps-sandbox` (default region `us-east-1`, also allowed: `us-west-2`).
@@ -30,5 +30,5 @@ Any AI agent or developer starting a session **MUST**:
 
 Before ending any session or approaching the 4-hour sandbox wipe, **MUST**:
 1. Run `.agents/skills/backup-and-teardown/scripts/teardown.sh` (`terraform destroy` + `./scripts/audit-aws-clean.sh`).
-2. Update `HANDOFF.md` (with `Cloud Status: DESTROYED`, latest eval results, and next steps) and `docs/INFRA_DECISIONS.md` if new architectural choices or measurements occurred.
+2. Update `HANDOFF.md` (with `Cloud Status: DESTROYED`, latest eval results, and next steps), `docs/INFRA_DECISIONS.md` (new ADRs/measurements), and `docs/SPRINT_LOGBOOK.md` (chronological sprint & mentorship walkthrough).
 3. Run `./scripts/check-secrets.sh --all`, commit, and push to `origin main`.
