@@ -1,5 +1,13 @@
 # HANDOFF.md — Live Session State & Continuity
 
+> **Read first (2026-12-14):** [`docs/reviews/2026-12-14-cross-project-review.md`](docs/reviews/2026-12-14-cross-project-review.md):
+> a cross-project review against orthoagent, MedOS and the website. Key points:
+> - the red-flag detector ignores negation (a verified bug);
+> - the Sprint 2 headline metrics are circular;
+> - **fix the eval (review §5 Phase 0, L-1..L-5) before running Sprint 3 Phase B.**
+>
+> Its open questions (§9) are for the owner. Nothing in it is decided yet.
+
 - **Active Sprint:** **Sprint 3 — Phase A Complete** (Off-Sandbox QLoRA Dataset, T4 Training/GGUF Notebook, A/B Eval Harness & Teaching Curriculum Built & Verified Offline) -> Ready for **Sprint 3 Phase B** (Run T4 Colab/Kaggle Notebook -> Push GGUF to HF Hub `Zainul123` -> Fresh AWS Sandbox A/B Benchmark)
 - **Cloud Status:** `DESTROYED` (Verified **0** active EC2 instances via `preflight.sh`; previous sandbox reached `4h 31m` age, so start a **fresh 4-hour Pluralsight AWS sandbox** before Phase B AWS spin-up!)
 - **Test Suite Status:** `17 / 17` `pytest` unit tests passing (`uv run pytest -v`)
