@@ -1,6 +1,8 @@
 # HANDOFF.md — Live Session State & Continuity
 
-> **Read first (2026-12-14):** [`docs/reviews/2026-12-14-cross-project-review.md`](docs/reviews/2026-12-14-cross-project-review.md):
+> **Read first (2026-12-14):** [`CLAUDE_FEEDBACK.md`](CLAUDE_FEEDBACK.md) (an architecture review of this repo,
+> with a scorecard, a target architecture, a re-planned roadmap and a checklist), then
+> [`docs/reviews/2026-12-14-cross-project-review.md`](docs/reviews/2026-12-14-cross-project-review.md):
 > a cross-project review against orthoagent, MedOS and the website. Key points:
 > - the red-flag detector ignores negation (a verified bug);
 > - the Sprint 2 headline metrics are circular;
